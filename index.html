@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101510">
+    <title>NVIDIA Saga — Network Map</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101510;
+        color: #f1f5ef;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% 42%, #182319 0, transparent 56%),
+          #101510;
+      }
+
+      main {
+        width: min(1240px, 100%);
+        margin: 0 auto;
+        padding: 48px 32px 32px;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #8bcf62;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.2rem, 5vw, 4rem);
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+
+      .intro {
+        max-width: 660px;
+        margin: 18px 0 32px;
+        color: #aab4a8;
+        line-height: 1.65;
+      }
+
+      .map-shell {
+        overflow: hidden;
+        border: 1px solid #29342a;
+        border-radius: 18px;
+        background: #121912bd;
+        box-shadow: 0 24px 80px #0005;
+      }
+
+      .map-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #29342a;
+      }
+
+      .map-heading h2 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 650;
+      }
+
+      .map-heading span {
+        color: #899589;
+        font-size: 0.75rem;
+      }
+
+      .map-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        min-height: 510px;
+      }
+
+      .map {
+        width: 100%;
+        height: 100%;
+        min-height: 510px;
+      }
+
+      .link {
+        stroke: #53634f;
+        stroke-width: 1.5;
+        opacity: 0.68;
+      }
+
+      .link.secondary {
+        stroke: #384638;
+        stroke-dasharray: 4 7;
+        opacity: 0.8;
+      }
+
+      .node { cursor: pointer; }
+
+      .node circle {
+        fill: #19221a;
+        stroke: #53634f;
+        stroke-width: 1.5;
+        transition: fill 150ms ease, stroke 150ms ease, r 150ms ease;
+      }
+
+      .node text {
+        fill: #edf2eb;
+        font-size: 14px;
+        font-weight: 600;
+        text-anchor: middle;
+        pointer-events: none;
+      }
+
+      .node .sub-label {
+        fill: #93a08f;
+        font-size: 10px;
+        font-weight: 450;
+      }
+
+      .node:hover circle,
+      .node:focus circle,
+      .node[aria-pressed="true"] circle {
+        fill: #273824;
+        stroke: #8bcf62;
+        stroke-width: 2;
+      }
+
+      .node:focus { outline: none; }
+
+      .node.center circle {
+        fill: #76b943;
+        stroke: #a7e77d;
+        stroke-width: 2;
+      }
+
+      .node.center text { fill: #101710; }
+      .node.center .sub-label { fill: #213019; }
+
+      .details {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 28px 24px;
+        border-left: 1px solid #29342a;
+        background: #0e140f75;
+      }
+
+      .details .eyebrow { margin-bottom: 10px; }
+
+      .details h3 {
+        margin: 0 0 12px;
+        font-size: 1.25rem;
+      }
+
+      .details p:last-child {
+        margin: 0;
+        color: #aab4a8;
+        font-size: 0.9rem;
+        line-height: 1.65;
+      }
+
+      .footer {
+        margin: 16px 2px 0;
+        color: #899589;
+        font-size: 0.75rem;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 760px) {
+        main { padding: 34px 18px 24px; }
+        .map-layout { grid-template-columns: 1fr; }
+        .map { min-height: 390px; }
+        .details {
+          min-height: 150px;
+          padding: 22px;
+          border-top: 1px solid #29342a;
+          border-left: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">A visual field guide</p>
+      <h1>NVIDIA Saga</h1>
+      <p class="intro">
+        A conceptual network map of NVIDIA platforms and product families.
+        Select any node to explore its place in the wider ecosystem.
+      </p>
+
+      <section class="map-shell" aria-labelledby="map-title">
+        <div class="map-heading">
+          <h2 id="map-title">Ecosystem map</h2>
+          <span>Choose a node to explore</span>
+        </div>
+        <div class="map-layout">
+          <svg class="map" viewBox="0 0 800 600" role="group" aria-labelledby="svg-title svg-description">
+            <title id="svg-title">NVIDIA platforms and product families</title>
+            <desc id="svg-description">A central NVIDIA node connects to CUDA, GeForce RTX, DGX, DRIVE, Omniverse, Jetson, Spectrum-X, and NIM. Dashed lines show selected relationships between those areas.</desc>
+            <g aria-hidden="true">
+              <line class="link" x1="400" y1="300" x2="205" y2="125"/>
+              <line class="link" x1="400" y1="300" x2="400" y2="90"/>
+              <line class="link" x1="400" y1="300" x2="595" y2="125"/>
+              <line class="link" x1="400" y1="300" x2="640" y2="300"/>
+              <line class="link" x1="400" y1="300" x2="595" y2="475"/>
+              <line class="link" x1="400" y1="300" x2="400" y2="510"/>
+              <line class="link" x1="400" y1="300" x2="145" y2="300"/>
+              <line class="link" x1="400" y1="300" x2="205" y2="475"/>
+              <line class="link secondary" x1="205" y1="125" x2="400" y2="90"/>
+              <line class="link secondary" x1="400" y1="90" x2="595" y2="125"/>
+              <line class="link secondary" x1="595" y1="125" x2="640" y2="300"/>
+              <line class="link secondary" x1="640" y1="300" x2="595" y2="475"/>
+              <line class="link secondary" x1="595" y1="475" x2="400" y2="510"/>
+              <line class="link secondary" x1="400" y1="510" x2="205" y2="475"/>
+              <line class="link secondary" x1="205" y1="475" x2="145" y2="300"/>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="CUDA: software platform" aria-pressed="false" data-name="CUDA" data-category="Software platform" data-description="A parallel computing platform and programming model that gives developers tools to build GPU-accelerated applications.">
+              <circle cx="205" cy="125" r="52"/>
+              <text x="205" y="122">CUDA</text>
+              <text class="sub-label" x="205" y="140">software</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="GeForce RTX: gaming and creators" aria-pressed="false" data-name="GeForce RTX" data-category="Gaming &amp; creators" data-description="GeForce RTX graphics bring GPU acceleration and RTX technologies to gaming, creative applications, and personal computing.">
+              <circle cx="400" cy="90" r="59"/>
+              <text x="400" y="87">GeForce RTX</text>
+              <text class="sub-label" x="400" y="105">gaming &amp; creators</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="DGX: AI infrastructure" aria-pressed="false" data-name="DGX" data-category="AI infrastructure" data-description="NVIDIA DGX systems and services are built for developing and running AI workloads in data centers.">
+              <circle cx="595" cy="125" r="52"/>
+              <text x="595" y="122">DGX</text>
+              <text class="sub-label" x="595" y="140">AI infrastructure</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="DRIVE: automotive" aria-pressed="false" data-name="DRIVE" data-category="Automotive" data-description="NVIDIA DRIVE is a platform for automotive computing, including development of driver-assistance and autonomous-driving systems.">
+              <circle cx="640" cy="300" r="52"/>
+              <text x="640" y="297">DRIVE</text>
+              <text class="sub-label" x="640" y="315">automotive</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="Omniverse: simulation" aria-pressed="false" data-name="Omniverse" data-category="Simulation" data-description="NVIDIA Omniverse is a platform for connecting 3D workflows and building or operating physically based virtual worlds.">
+              <circle cx="595" cy="475" r="56"/>
+              <text x="595" y="472">Omniverse</text>
+              <text class="sub-label" x="595" y="490">simulation</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="Jetson: edge AI and robotics" aria-pressed="false" data-name="Jetson" data-category="Edge AI &amp; robotics" data-description="NVIDIA Jetson modules and software support AI and robotics applications at the edge.">
+              <circle cx="400" cy="510" r="52"/>
+              <text x="400" y="507">Jetson</text>
+              <text class="sub-label" x="400" y="525">edge &amp; robotics</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="Spectrum-X: networking" aria-pressed="false" data-name="Spectrum-X" data-category="Networking" data-description="NVIDIA Spectrum-X is an Ethernet networking platform designed for AI data-center environments.">
+              <circle cx="145" cy="300" r="55"/>
+              <text x="145" y="297">Spectrum-X</text>
+              <text class="sub-label" x="145" y="315">networking</text>
+            </g>
+            <g class="node" role="button" tabindex="0" aria-label="NIM: inference software" aria-pressed="false" data-name="NIM" data-category="Inference software" data-description="NVIDIA NIM microservices package optimized inference engines with standard APIs to help deploy AI models.">
+              <circle cx="205" cy="475" r="47"/>
+              <text x="205" y="472">NIM</text>
+              <text class="sub-label" x="205" y="490">inference</text>
+            </g>
+            <g class="node center" role="button" tabindex="0" aria-label="NVIDIA: ecosystem overview" aria-pressed="true" data-name="NVIDIA" data-category="Ecosystem overview" data-description="This map brings together selected NVIDIA platforms and product families across software, computing, networking, and industry applications.">
+              <circle cx="400" cy="300" r="72"/>
+              <text x="400" y="297">NVIDIA</text>
+              <text class="sub-label" x="400" y="316">ecosystem</text>
+            </g>
+          </svg>
+          <aside class="details" aria-live="polite" aria-atomic="true">
+            <p class="eyebrow" id="detail-category">Ecosystem overview</p>
+            <h3 id="detail-name">NVIDIA</h3>
+            <p id="detail-description">This map brings together selected NVIDIA platforms and product families across software, computing, networking, and industry applications.</p>
+          </aside>
+        </div>
+      </section>
+      <p class="footer">This is an independent, conceptual overview—not an official NVIDIA diagram. Connections are illustrative, not exhaustive.</p>
+    </main>
+    <script>
+      const nodes = document.querySelectorAll(".node");
+      const category = document.querySelector("#detail-category");
+      const name = document.querySelector("#detail-name");
+      const description = document.querySelector("#detail-description");
+
+      function selectNode(node) {
+        nodes.forEach((item) => item.setAttribute("aria-pressed", String(item === node)));
+        category.textContent = node.dataset.category;
+        name.textContent = node.dataset.name;
+        description.textContent = node.dataset.description;
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener("click", () => selectNode(node));
+        node.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectNode(node);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
