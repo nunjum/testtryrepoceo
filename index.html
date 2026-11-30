@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Huang Affair Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: investigative, clinical; allegations labelled as allegations
+   IDEA: an analyst's link chart pinned to a control-room panel
+   PICTURE: live force-directed actor network, clickable, filterable
+   COLOUR and TYPE: steel panel, black, white, alarm red for Entity List; Inter Tight + Inter
+   LAYOUT: finding + key readouts, then the chart with a dossier panel, then findings, timeline, directory, sources */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9edf0,#16191c);--panel:light-dark(#d5dbe0,#1f2327);--card:light-dark(#f6f8f9,#23282d);
+--ink:light-dark(#0d0f11,#f2f4f5);--mut:light-dark(#46515b,#a3adb6);--line:light-dark(#b7c0c8,#3a4148);
+--red:#e8251a;
+--g-nv:light-dark(#4f8a00,#8fd13a);--g-lead:light-dark(#2f5672,#8db8d8);--g-ms:light-dark(#c85a12,#ff9a52);
+--g-sup:light-dark(#6a4aa3,#b9a2ec);--g-cn:light-dark(#a3123a,#ff7a9a);--g-gov:light-dark(#1d65a6,#6fb3f0);--g-fin:light-dark(#1f7f74,#5fd0c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;margin-bottom:14px}
+h3{font-size:18px;font-weight:600}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mut);max-width:68ch;margin:14px 0 0}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--ink);position:relative;z-index:5}
+nav.scroll a{flex:none;color:var(--bg);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:4px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--red);color:#fff;outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+html{scroll-padding-top:72px}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;margin-top:26px;background:var(--line);border:2px solid var(--line)}
+.read{background:var(--panel);padding:14px 16px}
+.read b{display:block;font:700 clamp(24px,3vw,34px)/1.05 "Inter Tight",sans-serif;white-space:nowrap}
+.read span{font-size:13.5px;color:var(--mut)}
+.read.alarm b{color:var(--red)}
+/* chart */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;background:var(--panel);border:2px solid var(--line)}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:560px;background:var(--card);border-right:2px solid var(--line);touch-action:none}
+@media(max-width:600px){.fig{min-height:440px;border-right:0;border-bottom:2px solid var(--line)}}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--panel)}
+.chip{font:500 13.5px Inter,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px 7px 10px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);padding:8px 12px;border-top:2px solid var(--line)}
+.legend svg{vertical-align:middle;margin-right:5px}
+.dossier{padding:18px;overflow:auto;max-height:620px}
+.dossier .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:4px;background:var(--bg);margin:0 4px 6px 0}
+.dossier .tag.el{background:var(--red);color:#fff}
+.dossier p{margin:8px 0}
+.dossier ul{padding-left:18px;margin:8px 0}
+.dossier li{margin:4px 0;font-size:14.5px}
+.dossier button.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.small{font-size:13.5px;color:var(--mut)}
+svg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round;fill:var(--ink)}
+/* findings */
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.find{background:var(--card);border:2px solid var(--line);padding:18px 20px}
+.find h3{margin-bottom:8px}
+.find p{margin:6px 0;font-size:15.5px}
+.bars{margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.bar .t{height:14px;background:var(--bg);position:relative}
+.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--g-sup)}
+.bar .t i.hot{background:var(--red)}
+.bar em{font-style:normal;text-align:right;white-space:nowrap}
+/* timeline */
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:9px 0 9px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-8px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.tl li.hot::before{border-color:var(--red);background:var(--red)}
+.tl time{font:600 15px "Inter Tight",sans-serif;white-space:nowrap}
+@media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+/* directory */
+.search{width:100%;max-width:420px;font:16px Inter,sans-serif;padding:11px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card)}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+td.r{white-space:nowrap}
+.scroll{overflow-x:auto}
+.src{columns:2 320px;column-gap:28px;padding-left:18px;font-size:14.5px}
+.src li{margin:0 0 8px;break-inside:avoid}
+.caveat{border-left:4px solid var(--red);padding:10px 16px;background:var(--card);max-width:80ch}
+footer{background:var(--ink);color:var(--bg);font-size:14px}
+footer a{color:var(--bg)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Sections"><a href="#network">Network</a><a href="#findings">Findings</a><a href="#timeline">Timeline</a><a href="#actors">Actors</a><a href="#method">Method</a><a href="#sources">Sources</a></nav>
+
+<header class="band"><div class="wrap">
+<h1>One affair, a Singapore shell chain, and $4.8 billion of Nvidia hardware in Malaysia</h1>
+<p class="lede">Jensen Huang left Nvidia on Nov. 12, 2026 and was back as CEO 11 days later. Most coverage has been about the affair. This map follows the companies instead: Megaspeed and its subsidiaries, who owns them, who shipped them servers, and the officials who are now investigating. The ownership data comes from Sayari's corporate records and trade data. The news events come from reporting gathered with Tavily.</p>
+<div class="reads">
+<div class="read"><b>11 days</b><span>Huang out (Nov 12) to reinstated (Nov 23)</span></div>
+<div class="read alarm"><b>7</b><span>entities put on the Entity List Nov 23: 6 Megaspeed-linked, 1 Alibaba unit</span></div>
+<div class="read"><b>$4.8B</b><span>Nvidia-equipped hardware Speedmatrix reportedly bought, Jun 2024–Feb 2026</span></div>
+<div class="read alarm"><b>63%</b><span>of 2,063 inbound shipment records to Speedmatrix list Aivres, a unit of Inspur, as shipper (Sayari)</span></div>
+<div class="read"><b>$118B</b><span>Nvidia's maximum guarantee exposure as of Oct 25, 2026</span></div>
+</div>
+</div></header>
+
+<section class="band" id="network" style="padding-top:0"><div class="wrap">
+<h2>The network</h2>
+<p class="lede" style="margin:0 0 14px">Click an actor to open its file. Drag nodes to untangle them. Line style shows how solid each link is. A red ring marks a company on the U.S. Entity List.</p>
+<div class="board">
+ <div>
+  <div class="tools" id="chips" role="group" aria-label="Filter actor groups"></div>
+  <div class="fig" id="fig"><svg id="net" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Network graph of actors in the Nvidia–Megaspeed affair"></svg></div>
+  <div class="legend">
+   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="currentColor" stroke-width="2"/></svg>Corporate registry</span>
+   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--g-sup)" stroke-width="4"/></svg>Trade records</span>
+   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Reported / alleged</span>
+   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--red)" stroke-width="2.5"/></svg>Official action</span>
+  </div>
+ </div>
+ <aside class="dossier" id="dossier" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<section class="band" id="findings" style="background:var(--panel)"><div class="wrap">
+<h2>What the corporate and trade records add</h2>
+<p class="lede" style="margin:0 0 20px">News coverage follows the people. The records show how the companies are built. Each point below comes from Sayari data pulled on Nov. 30, 2026, and each one is a lead to check, not a conclusion.</p>
+<div class="finds">
+ <article class="find"><h3>1. One importer, many sources, and an Entity-Listed parent at the top</h3>
+ <p>Sayari holds 2,063 shipment records into Speedmatrix Sdn Bhd between Jan. 2, 2025 and Feb. 26, 2026. Nearly two-thirds of them name Aivres Systems as the shipper. Sayari's ownership data puts Aivres under Inspur Electronic Information and Inspur Group, and flags Aivres under the BIS 50% rule.</p>
+ <div class="bars" id="supbars"></div>
+ <p class="small">By departure country: USA 802, China 638, Hong Kong 350, Taiwan 121. The top product codes are network gear (8517.62), server parts (8473.30) and processing units (8471.50). One Feb. 26, 2026 line reads "NVIDIA GPU base board".</p></article>
+
+ <article class="find"><h3>2. The same names on both sides of the ownership chain</h3>
+ <p>Sayari lists Megaspeed International's past directors as Huang Le (Alice Huang), Hu Min, Meng Shuqi, Liu Jing, Cang Yang and others. Megaspeed's ownership trail runs through 7Road International HK to a Hong Kong entity that Sayari says is "possibly the same as" 第七大道 (7Road). That Chinese chain includes people named 胡敏, 孟书奇 and 刘静, which are the Chinese-character forms of Hu Min, Meng Shuqi and Liu Jing.</p>
+ <p>Further up the same chain is a Ningbo investment partnership that Sayari flags as owned by a Chinese state-owned enterprise. Sayari marks this path as partial, and matching names is not proof that the people are the same. It is still the obvious thread to pull.</p></article>
+
+ <article class="find"><h3>3. Shell-company signals</h3>
+ <p>Speedmatrix, MSFusion and Megaspeed International Sdn Bhd were all registered in Malaysia in early 2024; the registration numbers start with 202401. Sayari flags all three as "controlled by mass business registration", meaning nominee-style officers. Megaspeed's Singapore office is flagged for mass address use.</p>
+ <p>Swiftdata, Megaspeed's parent, is a 2023 registration (202343345K), which fits the November 2023 ownership change. Luxuriate Your Life, the company Singapore prosecutors tied to Li Ming, also shares a mass-use address.</p></article>
+
+ <article class="find"><h3>4. Before and after the listing</h3>
+ <p>A Sayari watchlist screen two hops out from Megaspeed International found no sanctioned party or politically exposed person. Sayari's entity records now carry U.S. BIS export-control flags on Megaspeed, Swiftdata, Speedmatrix and Megaspeed's Malaysian arm. That matches the Federal Register rule of Nov. 23, 2026.</p>
+ <p>The listing came out the same day the board reinstated Huang. Until that date, nothing in these companies' official records would have stopped a counterparty from dealing with them.</p></article>
+
+ <article class="find"><h3>5. Nvidia's own offshore layer</h3>
+ <p>Sayari lists Nvidia subsidiaries in the British Virgin Islands (NVIDIA Global Ltd), the Cayman Islands (NVIDIA International Inc), Mauritius (NVIDIA Graphics Holding Co) and Hong Kong, plus Shanghai service companies. A Delaware entity, NVIDIA International, Inc., also has a Barbados address.</p>
+ <p>Large chipmakers commonly use structures like these for tax and holding purposes, and nothing here suggests wrongdoing. They matter because they decide which Nvidia entity actually books each sale in Asia, and that is a question investigators will ask.</p></article>
+
+ <article class="find"><h3>6. The money side of the story</h3>
+ <p>Nvidia reported about $118B in maximum gross exposure on guarantees, roughly $105B of it tied to OpenAI's Ohio campus, plus about $32B in neocloud commitments. The WSJ reported that some of these financing deals were led by Huang's son-in-law, Nico Caprez, and that Kress pushed back on several of them.</p>
+ <p>After the ouster, Kress said these guarantees only take effect once a project has its own financing and is built.</p></article>
+</div>
+</div></section>
+
+<section class="band" id="timeline"><div class="wrap">
+<h2>Timeline</h2>
+<ol class="tl" id="tl"></ol>
+</div></section>
+
+<section class="band" id="actors" style="background:var(--panel)"><div class="wrap">
+<h2>Actor directory</h2>
+<input class="search" id="q" type="search" placeholder="Search actors, e.g. Swiftdata" aria-label="Search actors">
+<div class="scroll"><table class="stack" id="dir"><thead><tr><th>Actor</th><th>Group</th><th>Role in the story</th><th>Links</th><th>Record</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+<h2>Method and caveats</h2>
+<div class="caveat">
+<p>Most of the claims here are still allegations. U.S. intelligence's reported view of Alice Huang has not been tested in court, and Beijing calls it "groundless speculation". Megaspeed denies wrongdoing and says Alice Huang left in August 2025. Nvidia says it found no evidence of chip smuggling. Malaysia's prime minister says there is no sign the chips left the country. No one on this map has been convicted of anything connected to this affair.</p>
+</div>
+<p class="lede">Corporate links, directors, shareholders and risk flags come from Sayari's knowledge graph (search, beneficial ownership, network traversal, upstream supply chain, trade facets and watchlist tools). Every Sayari-backed actor links to its record. Shipment counts are record counts, not dollar values or chip counts. News events come from reporting gathered with Tavily and are labelled "reported" on the graph. Residential addresses and personal ID numbers in the source records are left out on purpose. When Sayari records conflict (for example, several "Tan Yong Pong" entries), this map treats them as one person only where the identifiers line up.</p>
+</div></section>
+
+<section class="band" id="sources" style="background:var(--panel)"><div class="wrap">
+<h2>Sources</h2>
+<ol class="src" id="srcs"></ol>
+</div></section>
+
+<footer class="band"><div class="wrap">Built with Sayari and Tavily data, compiled Nov. 30, 2026. Corrections are welcome. This is an analytical map of public reporting and records; it does not accuse any individual of a crime.</div></footer>
+
+<script>
+{
+const SY='https://graph.sayari.com/resource/entity/';
+const G={nv:['NVIDIA corporate','--g-nv'],lead:['NVIDIA people','--g-lead'],ms:['Megaspeed network','--g-ms'],sup:['Hardware suppliers','--g-sup'],cn:['China-side & end users','--g-cn'],gov:['Governments & Congress','--g-gov'],fin:['Deals & partners','--g-fin']};
+const S=[
+['NVIDIA Announces CEO Transition (Nov 12, 2026)','https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition'],
+['NVIDIA Board Reinstates Jensen Huang (Nov 23, 2026)','https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director'],
+['CNBC: Nvidia CEO Jensen Huang resigns, live updates','https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html'],
+['CNBC: Jensen Huang reinstated as Nvidia CEO','https://www.cnbc.com/2026/11/23/nvidia-jensen-huang-ceo.html'],
+['AP: Nvidia board reinstates Jensen Huang as CEO','https://apnews.com/article/nvidia-jensen-huang-39d4b34ffaa867b4e669893b5fd5028f'],
+['Protos: How Alice Huang helped Nvidia with Chinese export restrictions','https://protos.com/how-alice-huang-helped-nvidia-with-chinese-export-restrictions'],
+['Outlook India: Li Ming emerges in alleged chip diversion network','https://www.outlookindia.com/international/alice-huangs-associate-li-ming-emerges-in-alleged-nvidia-chip-diversion-network'],
+['CBS News: Singapore held Alice Huang’s passport','https://www.cbsnews.com/news/jensen-huang-nvidia-alice-huang-singapore-investigation-china-chips'],
+['Mathrubhumi: $4.8B Nvidia chip trail explained','https://english.mathrubhumi.com/technology/alice-huang-megaspeed-nvidia-4-billion-chip-trail-e7w5w3e0'],
+['Federal Register 2026-23999: Entity List additions','https://www.govinfo.gov/content/pkg/FR-2026-11-25/html/2026-23999.htm'],
+['WSJ: Before his ouster, Huang belittled the executive replacing him','https://www.wsj.com/tech/jensen-huang-colette-kress-nvidia-ceo-eb289097'],
+['FundaAI: The AI supply chain in the post-Huang era','https://fundaai.substack.com/p/deepnvda-the-ai-supply-chain-in-the'],
+['SiliconANGLE: Nvidia’s first earnings call without Huang','https://siliconangle.com/2026/11/19/what-we-learned-from-nvidias-first-earnings-call-without-jensen-huang'],
+['The Hill: Huang set to face Congress','https://thehill.com/policy/technology/6243816-jensen-huang-congress-hearings-nvidia-conference'],
+['NBC News: Ro Khanna to press Huang on chips','https://www.nbcnews.com/politics/congress/ro-khanna-nvidia-ceo-china-acquired-ai-chips-hearings-jensen-huang-rcna611759'],
+['NVIDIA Newsroom: latest news','https://nvidianews.nvidia.com/news/latest'],
+['explainx.ai: Huang–Megaspeed full timeline','https://explainx.ai/blog/nvidia-huang-megaspeed-alice-huang-full-story-timeline-what-happened-2026'],
+['WSJ: Jensen Huang has been ousted as Nvidia CEO','https://www.wsj.com/business/nvidia-is-preparing-to-oust-nvidia-ceo-jensen-huang-30f421ad'],
+['Bloomberg: Nvidia rehires Huang after Trump push','https://www.bloomberg.com/news/articles/2026-11-23/nvidia-reinstates-jensen-huang-as-ceo-with-government-input'],
+['Yahoo Finance: Nvidia live updates after Huang’s return','https://finance.yahoo.com/markets/stocks/live/nvidia-live-updates-nvidia-stock-falls-as-exuberance-fades-after-jensen-huangs-return-as-ceo-142100906.html'],
+['Crypto Briefing: Nvidia clarifies neocloud loan guarantees','https://cryptobriefing.com/nvidia-clarifies-neocloud-loan-guarantees-contingent-on-customer-financing'],
+['SEC: NVIDIA Q3 FY2027 press release','https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm'],
+['NYT: Huang’s resignation reverberates through A.I. industry','https://www.nytimes.com/live/2026/11/12/business/nvidia-jensen-huang-resigns'],
+['Reuters: US blacklists Megaspeed and Alibaba subsidiary','https://www.reuters.com/business/us-blacklist-megaspeed-chip-firm-linked-nvidia-scandal-source-says-2026-11-23']];
+// node: id,label,group,sayariId,desc,sources[],entityListed
+const N=[
+['NVDA','NVIDIA Corp','nv','3XdagCdYmWpdouFzXY7ZTg','Delaware company, SEC CIK 1045810. Q3 FY2027 revenue was $115.8B, up 103%. Nvidia made Megaspeed a Nvidia Cloud Partner in Nov 2023 and put it on an internal no-sell list in Jun 2025. Sayari flags the parent as export-controls-adjacent and sanctioned-adjacent through its counterparties.',[21,15,16]],
+['BOARD','NVIDIA board & new national-security committee','nv','','On Nov 17 the board set up a National Security and Export Control Oversight Committee. Its independent committee hired Wachtell Lipton to investigate. On Nov 23 it voted unanimously to reinstate Huang, citing input from senior levels of the U.S. government.',[1,3,15]],
+['NVBVI','NVIDIA Global Ltd (BVI)','nv','2S6GjJjhms_TM1ctae2jXQ','British Virgin Islands subsidiary listed in Sayari’s subsidiary records.',[]],
+['NVCYM','NVIDIA International Inc (Cayman)','nv','xoM1LvYDsMHDCXJLH_2UHg','Cayman Islands subsidiary.',[]],
+['NVINTL','NVIDIA International, Inc.','nv','wyrkFgm6huRiGm8AXmLTJw','Delaware entity (file 6004882) with addresses in Santa Clara, Barbados and Singapore. It shows up once as a counterparty in Speedmatrix trade data.',[]],
+['NVMUS','NVIDIA Graphics Holding Co (Mauritius)','nv','vwHefQH6fE-p1qMbb0zJ8Q','Mauritius holding subsidiary.',[]],
+['NVHK','NVIDIA Hong Kong Holdings','nv','xqVYaPjCugsUj2FqPYHNNQ','Hong Kong holding subsidiary.',[]],
+['NVSH','NVIDIA Semiconductor Tech. Service (Shanghai)','nv','XPpPuP-9q369gk5GdNtSGg','Mainland China service subsidiary.',[]],
+['JH','Jensen Huang','lead','','Co-founded Nvidia and was CEO from 1993. He apologized for being unfaithful to his wife, resigned Nov 12 and was reinstated Nov 23. He is due before three House committees on Dec 1 and the Senate Banking Committee on Dec 3.',[0,1,2,13]],
+['CK','Colette Kress','lead','','CFO since 2013 and interim CEO from Nov 12 to Nov 23, now back as CFO. Reuters and the WSJ report that she pushed back on large financing deals Huang favored, including the OpenAI guarantee.',[0,10,11,12]],
+['HJ','Harvey C. Jones','lead','','Director since 1993, named the board’s first-ever chair on Nov 12. He stays on as chair after Huang’s return.',[0,1]],
+['KP','Kimberly Powell','lead','','Nvidia’s VP of health care. The New York Times reported that Huang had a separate relationship with her.',[2,22]],
+['NC','Nico Caprez','lead','','Huang’s son-in-law. The WSJ reports he led deals offering financing to upstart cloud providers and data-center developers.',[10]],
+['TT','Tim Teter','lead','','Nvidia’s General Counsel, reported to be appearing alongside Huang in the congressional sessions.',[13]],
+['AH','Alice Huang (Huang Le)','ms','QH5wkoNhxbByZsUrtu4-Qw','Former Megaspeed CEO and director. U.S. intelligence agencies reportedly concluded she was an asset for China; Beijing calls this groundless. Singapore held her passport for months, then gave her a stern warning and barred her from re-entering. Megaspeed says she left in Aug 2025.',[5,7,6,8]],
+['HLBVI','Huang Le Ltd (BVI)','ms','','A British Virgin Islands company that reportedly bought 7Road’s Singapore unit in 2023 and sold Megaspeed to Swiftdata in Nov 2023. No Sayari record was found.',[5]],
+['MSI','Megaspeed International Pte Ltd','ms','FN6-5HO_izVKgXRmQfy1jg','Singapore UEN 201535940Z, registered in 2015 as 7Road International and renamed in 2023. It became a Nvidia Cloud Partner in Nov 2023 and Nvidia’s largest AI-chip buyer in Southeast Asia. Put on the Entity List Nov 23, 2026. The DOJ has a criminal inquiry open.',[5,8,9,16],1],
+['SWD','Swiftdata Pte Ltd','ms','suMpm_3sU-j4OqC5_21HYA','Singapore UEN 202343345K. Has been Megaspeed’s shareholder since Nov 2023 and is owned by Tan Yong Pong. Put on the Entity List Nov 23, 2026.',[5,9],1],
+['TYP','Tan Yong Pong','ms','UgBjqNy6EV40_Aq5bF6rng','Megaspeed’s CEO. Sayari lists him as Swiftdata’s shareholder and as a director of both Megaspeed International and Speedmatrix.',[5]],
+['SPM','Speedmatrix Sdn Bhd','ms','mT36ZKxU6CJ3k_iSvPbE7g','Malaysian subsidiary, registration 202401005674, based in Klang, Selangor. Reportedly bought at least $4.8B of Nvidia-equipped AI hardware between Jun 2024 and Feb 2026, and reportedly hosts capacity rented by Alibaba. Sayari flags it for mass business registration. Put on the Entity List Nov 23.',[8,9,5],1],
+['MSF','MSFusion Sdn Bhd','ms','iIGaqak0QygB_eecCv2FTQ','Malaysian company, registration 202401009375, with Megaspeed as shareholder. Flagged for mass business registration. Put on the Entity List Nov 23.',[9],1],
+['MSMY','Megaspeed International Sdn Bhd','ms','URvHx-DKHorck1VqtP1WTg','Johor company, registration 202401026595, with Megaspeed as shareholder. Sayari carries a U.S. BIS flag on this record.',[]],
+['MSID','PT Megaspeed International (Indonesia)','ms','PYinpvTxlr74auP7vyhhYA','Jakarta affiliate that receives shipments from Megaspeed and Giga Computing. Put on the Entity List Nov 23.',[9],1],
+['MSTH','Megaspeed (Thailand) Co., Ltd.','ms','','Thai affiliate. Put on the Entity List Nov 23.',[9],1],
+['MSAU','Megaspeed Australia Pty Ltd','ms','9N2Dh4EYOE2zTmNTiWU5Dg','Sydney subsidiary, ACN 682838713.',[]],
+['7RHK','7Road International HK Ltd','cn','2tnN1g-2O6Y6qClgUtLmCQ','Shown in Sayari as a Megaspeed shareholder. Sayari links it to the Chinese 7Road (第七大道) group as a "possibly same as" match.',[]],
+['7RCN','7Road (第七大道) group','cn','ZXyzIu1L1SlFD2Zuw_adYA','Chinese gaming company. Protos reports Beijing’s central government counts among its shareholders. It spun off the Singapore unit that became Megaspeed.',[5]],
+['DIR','Overlapping directors (Hu Min, Meng Shuqi, Liu Jing)','cn','','These names appear as Megaspeed International directors in Singapore records. The same names in Chinese characters appear in Sayari’s ownership trail for 7Road, through partial paths. This is a name match only and needs confirmation.',[]],
+['NBSOE','Ningbo investment partnership','cn','zy_9gF4HfS_8ZfmVRTgfrQ','A Chinese limited partnership four hops up Megaspeed’s ownership trail, through partial paths. Sayari flags it as owned by a Chinese SOE.',[]],
+['KW','Kang Wei','ms','','Alice Huang’s husband. The WSJ reports he was detained in Shanghai this year in a stock-manipulation probe.',[6]],
+['LM','Li Ming','ms','','Described by the WSJ as a long-time associate of Alice Huang and Kang Wei, and as central to an alleged diversion network. Charged with fraud in Singapore in Feb 2025.',[6]],
+['LYL','Luxuriate Your Life Pte Ltd','ms','3pd6sBsmlI8j3Q8YFOnb1w','The Singapore company prosecutors say Li Ming used to buy servers for local use, which then went to Malaysia. Sayari flags a mass-use address, and a linked record carries a law-enforcement-action flag.',[6]],
+['AIV','Aivres Systems Inc','sup','AyIzhROGRdxVhVGRWL0WnQ','U.S. server maker and the shipper on 1,294 of 2,063 inbound shipment records to Speedmatrix. Sayari flags it as owned by an Entity-Listed company, under the BIS 50% rule, and as owned by a Section 1260H entity.',[]],
+['INSE','Inspur Electronic Information','sup','z1jH7m8HkjpQBo_MS76W3A','Chinese server maker (浪潮电子信息) and Aivres’s parent in Sayari. Flagged on U.S. BIS lists.',[]],
+['INSG','Inspur Group','sup','AmLKvxPu9aSS2ePfA9TGMQ','Shareholder of Inspur Electronic Information in Sayari.',[]],
+['GIGA','Giga Computing Technology','sup','uS70FSscYjnSmIHjz_I0rA','Taiwan server maker with 181 shipment records to Speedmatrix, including an "NVIDIA GPU base board" on Feb 26, 2026. It also ships to Megaspeed International and PT Megaspeed.',[]],
+['H3C','H3C Technologies','sup','9KViECJu7rCSg7ZNIYDtmg','Chinese networking company with 80 shipment records to Speedmatrix. Sayari flags it as the owner of a BIS-listed entity and as SOE-adjacent.',[]],
+['XYC','Xiamen Yuanchou Intelligent Computing','sup','6iQfmoYweZee137YJkw4UQ','Chinese company with 110 shipment records to Speedmatrix, appearing only in Malaysian import data.',[]],
+['WHG','Wuhan Huagong International','sup','wp3Fe2ywg-ptuj6zpcdIUA','Chinese company with 45 shipment records to Speedmatrix.',[]],
+['SMCI','Supermicro','sup','','Singapore says Supermicro gave only limited cooperation. Supermicro says Megaspeed is not and never was its customer, and that it has cooperated fully with U.S. and Taiwanese officials.',[7]],
+['ALI','Alibaba','cn','','Reportedly rents substantial Nvidia-powered capacity in Megaspeed-linked data centers in Malaysia.',[5,16]],
+['APEX','Apex Enterprise Solutions (Singapore)','cn','','Alibaba subsidiary put on the Entity List alongside six Megaspeed-linked firms on Nov 23.',[9,23],1],
+['PRC','PRC Foreign Ministry','cn','','Calls the claims that Alice Huang is a spy "groundless speculation".',[7]],
+['TRUMP','President Donald Trump','gov','','Has a close relationship with Huang. Urged the board to reinstate him and afterwards said, "I believe my intervention was very important."',[4,18,19]],
+['BIS','U.S. Commerce / BIS','gov','','Opened an export-control investigation into Megaspeed in 2024. On Nov 23, 2026 it put 7 entities on the Entity List, where license applications face a presumption of denial.',[9,16]],
+['DOJ','U.S. Justice Department','gov','','Leads a criminal investigation into Megaspeed.',[16]],
+['HOUSE','House Foreign Affairs, Intelligence & China committees','gov','','Chairs Mast, Crawford and Moolenaar called Huang in for a closed-door, transcribed briefing on Dec 1.',[13,14]],
+['SENB','Senate Banking Committee','gov','','Public hearing with Huang on Dec 3.',[13,14]],
+['DEMS','Congressional Democrats','gov','','Schumer has vowed investigations, Van Hollen is asking about chip-export policy, and Khanna plans to press Huang on how China got the chips.',[4,14]],
+['SG','Singapore Ministry of Home Affairs','gov','','Opened a probe into Megaspeed in Feb 2025 and found insufficient evidence of crimes. It held Alice Huang’s passport, charged Li Ming and others in a separate case, and says it got little help from the U.S.',[7,6]],
+['MY','Malaysia (PM Anwar Ibrahim)','gov','','Says there is "no indication" that chips linked to Megaspeed were re-exported.',[7]],
+['OAI','OpenAI Ohio campus guarantee','fin','','Nvidia guarantees about $105B for land, power and shell at the PORTS-Pike campus, capped in phase one.',[11,20]],
+['NEO','Neocloud commitments','fin','','About $32B, down from $36B. Kress says the guarantees only take effect after a customer has financing and a finished build.',[12,20]],
+['WLRK','Wachtell, Lipton, Rosen & Katz','fin','','Law firm hired by the board’s independent committee to investigate.',[3]],
+['KIN','Kinsus','fin','','New substrate-capacity agreement announced Nov 17.',[15]],
+['SEMCO','Samsung Electro-Mechanics','fin','','New substrate-capacity agreement announced Nov 17.',[15]]
+].map(a=>({id:a[0],label:a[1],g:a[2],sy:a[3],d:a[4],s:a[5],el:!!a[6]}));
+// edge: from,to,label,type(r=registry,t=trade,p=reported,o=official)
+const E=[
+['NVDA','JH','CEO; resigned Nov 12, back Nov 23','o'],['NVDA','CK','CFO; interim CEO','o'],['BOARD','NVDA','governs','o'],['HJ','BOARD','chair','o'],
+['BOARD','WLRK','hired for investigation','o'],['NVDA','KP','VP health care','o'],['JH','KP','reported relationship','p'],['JH','NC','son-in-law','p'],['NC','NEO','led financing deals','p'],
+['NVDA','TT','General Counsel','o'],['NVDA','NVBVI','subsidiary','r'],['NVDA','NVCYM','subsidiary','r'],['NVDA','NVINTL','subsidiary','r'],['NVDA','NVMUS','subsidiary','r'],['NVDA','NVHK','subsidiary','r'],['NVDA','NVSH','subsidiary','r'],
+['JH','AH','admitted affair','p'],['AH','MSI','director / ex-CEO','r'],['AH','HLBVI','controlled','p'],['HLBVI','MSI','owned 2023, sold Nov 2023','p'],
+['7RHK','MSI','shareholder','r'],['7RCN','7RHK','possibly same as','r'],['NBSOE','7RCN','upstream investor (partial)','r'],['DIR','MSI','directors','r'],['DIR','7RCN','name match in ownership trail','r'],
+['SWD','MSI','shareholder since Nov 2023','r'],['TYP','SWD','shareholder','r'],['TYP','MSI','director','r'],['TYP','SPM','director','r'],
+['MSI','SPM','shareholder; 50 shipments','r'],['MSI','MSF','shareholder','r'],['MSI','MSMY','shareholder','r'],['MSI','MSAU','shareholder','r'],['MSI','MSID','ships to','t'],['MSI','MSTH','affiliate','p'],
+['NVDA','MSI','Cloud Partner 2023; no-sell list 2025','p'],['AH','KW','spouse','p'],['KW','LM','long-time associate','p'],['LM','LYL','used to buy servers','p'],['LM','MSI','involved in operations (WSJ)','p'],
+['SG','AH','held passport, barred re-entry','o'],['SG','LM','charged with fraud','o'],['SG','SMCI','sought cooperation','o'],['SMCI','MSI','alleged hardware route (denied)','p'],
+['AIV','SPM','1,294 shipments','t'],['INSE','AIV','parent','r'],['INSG','INSE','shareholder','r'],['GIGA','SPM','181 shipments','t'],['GIGA','MSI','ships to','t'],['GIGA','MSID','ships to','t'],
+['H3C','SPM','80 shipments','t'],['XYC','SPM','110 shipments','t'],['WHG','SPM','45 shipments','t'],['SPM','ALI','hosts compute rented by Alibaba','p'],['ALI','APEX','subsidiary','p'],
+['BIS','MSI','Entity List','o'],['BIS','SWD','Entity List','o'],['BIS','SPM','Entity List','o'],['BIS','MSF','Entity List','o'],['BIS','MSID','Entity List','o'],['BIS','MSTH','Entity List','o'],['BIS','APEX','Entity List','o'],
+['DOJ','MSI','criminal investigation','o'],['TRUMP','JH','close ties; pushed return','p'],['TRUMP','BOARD','says he "convinced" board','p'],
+['HOUSE','JH','briefing Dec 1','o'],['SENB','JH','hearing Dec 3','o'],['DEMS','JH','demand probes','p'],['MY','SPM','"no sign" of re-export','o'],['PRC','AH','denies spy claim','o'],
+['NVDA','OAI','~$105B guarantee','o'],['NVDA','NEO','~$32B commitments','o'],['CK','OAI','reportedly opposed','p'],['NVDA','KIN','substrate deal','o'],['NVDA','SEMCO','substrate deal','o']
+].map(a=>({a:a[0],b:a[1],l:a[2],t:a[3]}));
+const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+N.forEach(n=>{n.deg=0;n.adj=[]});
+E.forEach(e=>{const A=byId[e.a],B=byId[e.b];A.deg++;B.deg++;A.adj.push([e,B]);B.adj.push([e,A]);});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const col=g=>css(G[g][1]);
+
+// --- layout: simple force simulation with group anchors
+const W=1000,H=700;
+const anc={lead:[.2,.14],nv:[.13,.52],fin:[.2,.88],gov:[.52,.1],ms:[.5,.6],sup:[.86,.78],cn:[.85,.3]};
+N.forEach((n,i)=>{const a=anc[n.g];n.x=a[0]*W+Math.cos(i*2.4)*60;n.y=a[1]*H+Math.sin(i*2.4)*60;n.vx=0;n.vy=0;n.r=6+Math.min(n.deg,14)*1.25});
+function tick(alpha){
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j];let dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy||1;if(d2>160000)continue;const f=5200*alpha/d2,d=Math.sqrt(d2);dx/=d;dy/=d;p.vx-=dx*f;p.vy-=dy*f;q.vx+=dx*f;q.vy+=dy*f}
+ E.forEach(e=>{const p=byId[e.a],q=byId[e.b];const dx=q.x-p.x,dy=q.y-p.y,d=Math.sqrt(dx*dx+dy*dy)||1,k=(d-95)*.025*alpha;p.vx+=dx/d*k;p.vy+=dy/d*k;q.vx-=dx/d*k;q.vy-=dy/d*k});
+ N.forEach(n=>{const a=anc[n.g];n.vx+=(a[0]*W-n.x)*.02*alpha;n.vy+=(a[1]*H-n.y)*.02*alpha;if(n.fx==null){n.x+=n.vx;n.y+=n.vy}n.vx*=.6;n.vy*=.6;n.x=Math.max(85,Math.min(W-85,n.x));n.y=Math.max(24,Math.min(H-24,n.y))});
+}
+for(let k=0;k<420;k++)tick(1-k/460);
+
+const svg=document.getElementById('net');
+const on=Object.fromEntries(Object.keys(G).map(g=>[g,true]));
+let sel=null;
+function draw(){
+ const vis=n=>on[n.g];
+ const nb=sel?new Set([sel.id,...sel.adj.map(x=>x[1].id)]):null;
+ const lines=E.filter(e=>vis(byId[e.a])&&vis(byId[e.b])).map(e=>{const p=byId[e.a],q=byId[e.b];
+  const hi=sel&&(e.a===sel.id||e.b===sel.id),dim=sel&&!hi;
+  const st=e.t==='t'?`stroke="${col('sup')}" stroke-width="${hi?4.5:3}"`:e.t==='o'&&/Entity List|charged|investigation/.test(e.l)?`stroke="${css('--red')}" stroke-width="${hi?3:2}"`:`stroke="${css('--mut')}" stroke-width="${hi?2.4:1.3}"`;
+  const da=e.t==='p'?' stroke-dasharray="5 4"':'';
+  const mid=hi?`<text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2-4}" font-size="10" text-anchor="middle">${esc(e.l)}</text>`:'';
+  return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" ${st}${da} opacity="${dim?.12:.85}"/>${mid}`}).join('');
+ const nodes=N.filter(vis).map(n=>{const dim=nb&&!nb.has(n.id);const big=n.deg>=4||(nb&&nb.has(n.id));
+  return `<g class="n" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}" opacity="${dim?.22:1}" style="cursor:pointer">
+  ${n.el?`<circle cx="${n.x}" cy="${n.y}" r="${n.r+4.5}" fill="none" stroke="${css('--red')}" stroke-width="2.5"/>`:''}
+  <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${col(n.g)}" stroke="${css('--card')}" stroke-width="${sel&&sel.id===n.id?3:1.5}"/>
+  <text x="${n.x}" y="${n.y+n.r+13}" font-size="${big?13:11}" font-weight="${big?600:400}" text-anchor="middle">${esc(n.label.length>30&&!big?n.label.slice(0,28)+'…':n.label)}</text></g>`}).join('');
+ svg.innerHTML=lines+nodes;
+}
+function dossier(n){
+ const el=document.getElementById('dossier');
+ if(!n){el.innerHTML=`<h3>How to read this</h3><p class="small">Pick any node. The thickest cluster in the middle is Megaspeed and its subsidiaries. Purple lines on the right are trade flows into Speedmatrix. Red lines are official actions.</p><p>Start with <button class="lnk" data-go="SPM">Speedmatrix</button>, <button class="lnk" data-go="AH">Alice Huang</button> or <button class="lnk" data-go="AIV">Aivres Systems</button>.</p>`;return}
+ const ss=n.s.map(i=>`<li><a href="${S[i][1]}" target="_blank" rel="noopener">${esc(S[i][0])}</a></li>`).join('');
+ el.innerHTML=`<span class="tag" style="background:${col(n.g)};color:#fff">${esc(G[n.g][0])}</span>${n.el?'<span class="tag el">U.S. Entity List</span>':''}
+ <h3 style="font-size:22px;margin:6px 0 4px">${esc(n.label)}</h3><p>${esc(n.d)}</p>
+ ${n.sy?`<p><a href="${SY+n.sy}" target="_blank" rel="noopener">Open Sayari record ↗</a></p>`:'<p class="small">No Sayari record used; reported only.</p>'}
+ <h3 style="margin-top:14px">Connections (${n.adj.length})</h3><ul>${n.adj.map(([e,o])=>`<li><button class="lnk" data-go="${o.id}">${esc(o.label)}</button> <span class="small">· ${esc(e.l)}${e.t==='p'?' (reported)':e.t==='t'?' (trade)':e.t==='r'?' (registry)':''}</span></li>`).join('')}</ul>
+ ${ss?`<h3 style="margin-top:14px">Sources</h3><ul>${ss}</ul>`:''}`;
+}
+function pick(id){sel=id?byId[id]:null;if(sel&&!on[sel.g]){on[sel.g]=true;chips()}draw();dossier(sel)}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){pick(b.dataset.go);if(ev.target.closest('#dir'))document.getElementById('network').scrollIntoView({behavior:'smooth'})}});
+// drag + click
+let drag=null,moved=false;
+const pt=ev=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);return p};
+svg.addEventListener('pointerdown',ev=>{const g=ev.target.closest('.n');moved=false;if(g){drag=byId[g.dataset.id];svg.setPointerCapture(ev.pointerId)}});
+svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev);drag.x=p.x;drag.y=p.y;moved=true;draw()});
+svg.addEventListener('pointerup',ev=>{if(drag&&!moved)pick(sel&&sel.id===drag.id?null:drag.id);else if(!drag&&!ev.target.closest('.n'))pick(null);drag=null});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
+function chips(){document.getElementById('chips').innerHTML=Object.entries(G).map(([k,v])=>`<button class="chip" data-g="${k}" aria-pressed="${on[k]}"><i style="background:${col(k)}"></i>${v[0]}</button>`).join('')}
+document.getElementById('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;on[b.dataset.g]=!on[b.dataset.g];if(sel&&!on[sel.g])sel=null;chips();draw();dossier(sel)});
+chips();draw();dossier(null);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{chips();draw()});
+new MutationObserver(()=>{chips();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+// supplier bars
+const sup=[['Aivres Systems',1294,1],['Giga Computing',181,0],['Aivres System (alt. record)',128,1],['Xiamen Yuanchou',110,0],['H3C Technologies',80,0],['Megaspeed Intl',50,0],['Wuhan Huagong',45,0]];
+document.getElementById('supbars').innerHTML=sup.map(s=>`<div class="bar"><span>${esc(s[0])}</span><span class="t"><i class="${s[2]?'hot':''}" style="width:${s[1]/1294*100}%"></i></span><em>${s[1].toLocaleString()}</em></div>`).join('')+'<p class="small">Shipment records into Speedmatrix by shipper (of 2,063). Red marks a shipper whose parent Sayari flags as Entity-Listed.</p>';
+
+// timeline
+const T=[
+['2015','7Road International incorporated in Singapore (UEN 201535940Z).',0],
+['Oct 2022','U.S. imposes sweeping curbs on advanced AI chip sales to China.',0],
+['Mar 2023','7Road International is renamed Megaspeed International, with Alice Huang as a managing director.',0],
+['Nov 2023','Ownership moves to Swiftdata. Days later Nvidia makes Megaspeed a Cloud Partner.',0],
+['Early 2024','Speedmatrix, MSFusion and Megaspeed International Sdn Bhd are registered in Malaysia.',0],
+['Jun 2024','Speedmatrix starts receiving large AI hardware shipments.',0],
+['2024','Commerce opens an export-control investigation into Megaspeed.',0],
+['Feb 2025','Singapore opens a probe into Megaspeed and charges Li Ming and others in a separate server-transshipment case.',1],
+['Jun 2025','Nvidia puts Megaspeed on its no-sell list. U.S. and Singapore officials carry out an on-site end-use check.',1],
+['Aug 2025','Megaspeed says Alice Huang has left the company.',0],
+['Feb 26, 2026','Last inbound shipment to Speedmatrix in Sayari’s Malaysian import data.',0],
+['Nov 8, 2026','Huang apologizes publicly for being "unfaithful to my wife".',0],
+['Nov 11, 2026','NYT reports a second affair, and the board meets overnight.',0],
+['Nov 12, 2026','Huang resigns. Kress becomes interim CEO and Jones is named chair.',1],
+['Nov 17, 2026','Q3 revenue comes in at $115.8B. The board creates a national-security committee and says it will not reinstate Huang.',0],
+['Nov 18, 2026','Nvidia spells out when its neocloud loan guarantees take effect.',0],
+['Nov 23, 2026','Huang is reinstated and the stock jumps about 31%. Commerce adds 7 entities to the Entity List the same day.',1],
+['Dec 1–3, 2026','Huang is scheduled for a House briefing (Dec 1) and a Senate Banking hearing (Dec 3).',1]];
+document.getElementById('tl').innerHTML=T.map(t=>`<li class="${t[2]?'hot':''}"><time>${esc(t[0])}</time><span>${esc(t[1])}</span></li>`).join('');
+
+// directory
+const tb=document.querySelector('#dir tbody');
+function dir(q){q=(q||'').toLowerCase();tb.innerHTML=N.filter(n=>!q||(n.label+' '+n.d).toLowerCase().includes(q)).sort((a,b)=>b.deg-a.deg).map(n=>`<tr><td><button class="lnk" data-go="${n.id}" style="font-weight:600">${esc(n.label)}</button>${n.el?' <span class="tag el" style="font-size:12px;padding:1px 6px;border-radius:3px;background:var(--red);color:#fff">EL</span>':''}</td><td>${esc(G[n.g][0])}</td><td>${esc(n.d)}</td><td class="r">${n.deg}</td><td>${n.sy?`<a href="${SY+n.sy}" target="_blank" rel="noopener">Sayari ↗</a>`:'Reported'}</td></tr>`).join('')}
+document.getElementById('q').addEventListener('input',e=>dir(e.target.value));dir();
+document.getElementById('srcs').innerHTML=S.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')+`<li>Sayari Graph records linked from each actor (graph.sayari.com), pulled Nov 30, 2026</li>`;
+}
+</script>
+</body>
+</html>
