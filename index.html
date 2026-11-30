@@ -3,191 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Huang Affair Network</title>
+<title>Nvidia Saga Connection Map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-/* VOICE: investigative, clinical; allegations labelled as allegations
-   IDEA: an analyst's link chart pinned to a control-room panel
-   PICTURE: live force-directed actor network, clickable, filterable
-   COLOUR and TYPE: steel panel, black, white, alarm red for Entity List; Inter Tight + Inter
-   LAYOUT: finding + key readouts, then the chart with a dossier panel, then findings, timeline, directory, sources */
+/* VOICE: investigative and clinical; allegations labelled as allegations
+   IDEA: a relationship-map drawing board, characters pinned and linked by labelled arrows
+   PICTURE: zoomable dot-grid canvas of initials badges with directed, evidence-styled links
+   COLOUR and TYPE: steel panel, black, white, alarm red for the Entity List; Inter Tight + Inter
+   LAYOUT: top bar + title/stats, canvas | tabbed side panel, then story, timeline, method, sources, footer */
 :root{color-scheme:light dark;
---bg:light-dark(#e9edf0,#16191c);--panel:light-dark(#d5dbe0,#1f2327);--card:light-dark(#f6f8f9,#23282d);
---ink:light-dark(#0d0f11,#f2f4f5);--mut:light-dark(#46515b,#a3adb6);--line:light-dark(#b7c0c8,#3a4148);
+--bg:light-dark(#e9edf0,#16191c);--panel:light-dark(#d5dbe0,#1f2327);--card:light-dark(#f7f9fa,#23282d);--canvas:light-dark(#fbfcfc,#1a1d20);
+--ink:light-dark(#0d0f11,#f2f4f5);--mut:light-dark(#4a5560,#a3adb6);--line:light-dark(#b7c0c8,#3a4148);--dot:light-dark(#d3d9de,#2c3237);
 --red:#e8251a;
---g-nv:light-dark(#4f8a00,#8fd13a);--g-lead:light-dark(#2f5672,#8db8d8);--g-ms:light-dark(#c85a12,#ff9a52);
---g-sup:light-dark(#6a4aa3,#b9a2ec);--g-cn:light-dark(#a3123a,#ff7a9a);--g-gov:light-dark(#1d65a6,#6fb3f0);--g-fin:light-dark(#1f7f74,#5fd0c2)}
+--g-nv:light-dark(#4f8a00,#7fc02a);--g-lead:light-dark(#2f5672,#5d93bd);--g-ms:light-dark(#c85a12,#e0782e);
+--g-sup:light-dark(#6a4aa3,#9a7fd6);--g-cn:light-dark(#a3123a,#d8486c);--g-gov:light-dark(#1d65a6,#3f8fd6);--g-fin:light-dark(#1f7f74,#2fa596)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,4.4vw,50px);font-weight:700;max-width:22ch}
+h1{font-size:clamp(28px,3.6vw,44px);font-weight:700}
 h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;margin-bottom:14px}
 h3{font-size:18px;font-weight:600}
 a{color:inherit}
-.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lede{color:var(--mut);max-width:68ch;margin:14px 0 0}
-nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--ink);position:relative;z-index:5}
-nav.scroll a{flex:none;color:var(--bg);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:4px}
-nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--red);color:#fff;outline:none}
-@media(min-width:900px){nav.scroll{position:sticky;top:0}}
-html{scroll-padding-top:72px}
-.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;margin-top:26px;background:var(--line);border:2px solid var(--line)}
-.read{background:var(--panel);padding:14px 16px}
-.read b{display:block;font:700 clamp(24px,3vw,34px)/1.05 "Inter Tight",sans-serif;white-space:nowrap}
+button{font:inherit;color:inherit}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(4vw,16px);background:var(--ink);color:var(--bg);font-size:14px}
+.top .brand{font:700 16px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px}
+.top .brand i{width:14px;height:14px;border-radius:50%;background:var(--red);display:inline-block;box-shadow:10px 0 0 -3px var(--bg)}
+.top nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.top nav a{color:var(--bg);text-decoration:none;padding:6px 10px;border-radius:4px}
+.top nav a:hover,.top nav a:focus-visible{background:var(--red);color:#fff;outline:none}
+.crumb{font-size:14px;color:var(--mut);margin-bottom:8px}
+.crumb a{color:var(--mut)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px;color:var(--mut)}
+.stats b{color:var(--ink);font-weight:600}
+.stats .el b{color:var(--red)}
+/* app */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;border:2px solid var(--line);background:var(--panel)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;border-right:2px solid var(--line)}
+@media(max-width:900px){.stage{border-right:0;border-bottom:2px solid var(--line)}}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:2px solid var(--line)}
+.tb{border:1.5px solid var(--line);background:var(--card);border-radius:6px;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:500}
+.tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{font:500 13.5px Inter,sans-serif;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 9px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.42}
+@media(max-width:600px){#chips{flex-wrap:nowrap;overflow-x:auto}#chips .chip{flex:none}}
+:is(.chip,.tb,.tab,.card,.rel,.lnk):focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fig{position:relative;flex:1;min-height:620px;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px;touch-action:none;overflow:hidden}
+@media(max-width:900px){.fig{min-height:460px}}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig>svg.panning{cursor:grabbing}
+.hint{position:absolute;left:10px;bottom:10px;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:4px 8px;border-radius:4px;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);padding:8px 12px;border-top:2px solid var(--line)}
+.legend svg{vertical-align:middle;margin-right:5px}
+svg text{font-family:Inter,sans-serif}
+/* side panel */
+.side{display:flex;flex-direction:column;max-height:760px}
+@media(max-width:900px){.side{max-height:none}}
+.tabs{display:flex;border-bottom:2px solid var(--line)}
+.tab{flex:1;border:0;background:none;padding:12px 6px;min-height:46px;cursor:pointer;font-weight:600;font-size:14px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+.pane{padding:16px;overflow:auto;flex:1}
+.pane[hidden]{display:none}
+.search{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;margin-bottom:12px}
+.gh{font:600 13px Inter,sans-serif;color:var(--mut);margin:14px 0 6px;display:flex;align-items:center;gap:6px}
+.gh i{width:9px;height:9px;border-radius:50%}
+.card{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+.card:hover{border-color:var(--ink)}
+.ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px "Inter Tight",sans-serif;position:relative}
+.ini.el{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--red)}
+.card b{display:block;font-size:15px;line-height:1.25}
+.card span.r{display:block;font-size:13.5px;color:var(--mut);line-height:1.35;margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pill{font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.pill.hot{background:var(--red);border-color:var(--red);color:#fff}
+.pill.warn{border-color:var(--red);color:var(--red)}
+.rel{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer;font-size:14px;line-height:1.4}
+.rel:hover{background:var(--card)}
+.rel em{font-style:normal;color:var(--mut)}
+.ev{display:inline-block;font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;margin-right:6px;vertical-align:1px;color:#fff}
+.ev.r{background:#5b6670}.ev.t{background:var(--g-sup)}.ev.p{background:none;color:var(--mut);border:1px dashed var(--mut)}.ev.o{background:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.det p{margin:8px 0}
+.det ul{padding-left:18px;margin:6px 0}
+.det li{margin:5px 0;font-size:14.5px}
+.lnk{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left}
+.small{font-size:13.5px;color:var(--mut)}
+.share label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.share .row{display:flex;gap:6px}
+.share input,.share textarea{flex:1;font:13.5px ui-monospace,Menlo,monospace;padding:9px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+.share textarea{height:96px;resize:vertical}
+#qr{background:#fff;padding:10px;display:inline-block;border-radius:6px;min-height:20px}
+#qr img,#qr canvas{display:block;width:150px;height:150px}
+.ok{color:var(--g-nv);font-size:13px;min-height:18px}
+/* story */
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:18px 0 24px}
+.read{background:var(--card);padding:14px 16px}
+.read b{display:block;font:700 clamp(24px,3vw,32px)/1.05 "Inter Tight",sans-serif;white-space:nowrap}
 .read span{font-size:13.5px;color:var(--mut)}
 .read.alarm b{color:var(--red)}
-/* chart */
-.board{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;background:var(--panel);border:2px solid var(--line)}
-@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
-.fig{position:relative;min-height:560px;background:var(--card);border-right:2px solid var(--line);touch-action:none}
-@media(max-width:600px){.fig{min-height:440px;border-right:0;border-bottom:2px solid var(--line)}}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
-.tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--panel)}
-.chip{font:500 13.5px Inter,sans-serif;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px 7px 10px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.chip[aria-pressed=false]{opacity:.45}
-.chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut);padding:8px 12px;border-top:2px solid var(--line)}
-.legend svg{vertical-align:middle;margin-right:5px}
-.dossier{padding:18px;overflow:auto;max-height:620px}
-.dossier .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:4px;background:var(--bg);margin:0 4px 6px 0}
-.dossier .tag.el{background:var(--red);color:#fff}
-.dossier p{margin:8px 0}
-.dossier ul{padding-left:18px;margin:8px 0}
-.dossier li{margin:4px 0;font-size:14.5px}
-.dossier button.lnk{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
-.small{font-size:13.5px;color:var(--mut)}
-svg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round;fill:var(--ink)}
-/* findings */
-.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
-.find{background:var(--card);border:2px solid var(--line);padding:18px 20px}
-.find h3{margin-bottom:8px}
-.find p{margin:6px 0;font-size:15.5px}
-.bars{margin:10px 0 4px}
-.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
-.bar .t{height:14px;background:var(--bg);position:relative}
-.bar .t i{position:absolute;inset:0 auto 0 0;background:var(--g-sup)}
-.bar .t i.hot{background:var(--red)}
-.bar em{font-style:normal;text-align:right;white-space:nowrap}
-/* timeline */
+.story{columns:2 380px;column-gap:40px}
+.story p{margin:0 0 14px;break-inside:avoid}
+sup a{text-decoration:none;font-weight:600;color:var(--red)}
 .tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink)}
-.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:9px 0 9px 16px;position:relative}
-.tl li::before{content:"";position:absolute;left:-8px;top:16px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:8px 0 8px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-8px;top:15px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
 .tl li.hot::before{border-color:var(--red);background:var(--red)}
 .tl time{font:600 15px "Inter Tight",sans-serif;white-space:nowrap}
 @media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
-/* directory */
-.search{width:100%;max-width:420px;font:16px Inter,sans-serif;padding:11px 14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px;margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--card)}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;background:var(--panel)}
-td.r{white-space:nowrap}
-.scroll{overflow-x:auto}
-.src{columns:2 320px;column-gap:28px;padding-left:18px;font-size:14.5px}
+.caveat{border-left:4px solid var(--red);padding:10px 16px;background:var(--card);max-width:82ch}
+.src{columns:2 320px;column-gap:28px;padding-left:22px;font-size:14.5px}
 .src li{margin:0 0 8px;break-inside:avoid}
-.caveat{border-left:4px solid var(--red);padding:10px 16px;background:var(--card);max-width:80ch}
 footer{background:var(--ink);color:var(--bg);font-size:14px}
 footer a{color:var(--bg)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<nav class="scroll" aria-label="Sections"><a href="#network">Network</a><a href="#findings">Findings</a><a href="#timeline">Timeline</a><a href="#actors">Actors</a><a href="#method">Method</a><a href="#sources">Sources</a></nav>
+<div class="top"><span class="brand"><i></i>Trace Map</span><span>S11 · Sayari × Tavily</span>
+<nav aria-label="Sections"><a href="#map">Map</a><a href="#story">Story</a><a href="#timeline">Timeline</a><a href="#method">Method</a><a href="#sources">Sources</a></nav></div>
 
-<header class="band"><div class="wrap">
-<h1>One affair, a Singapore shell chain, and $4.8 billion of Nvidia hardware in Malaysia</h1>
-<p class="lede">Jensen Huang left Nvidia on Nov. 12, 2026 and was back as CEO 11 days later. Most coverage has been about the affair. This map follows the companies instead: Megaspeed and its subsidiaries, who owns them, who shipped them servers, and the officials who are now investigating. The ownership data comes from Sayari's corporate records and trade data. The news events come from reporting gathered with Tavily.</p>
-<div class="reads">
-<div class="read"><b>11 days</b><span>Huang out (Nov 12) to reinstated (Nov 23)</span></div>
-<div class="read alarm"><b>7</b><span>entities put on the Entity List Nov 23: 6 Megaspeed-linked, 1 Alibaba unit</span></div>
-<div class="read"><b>$4.8B</b><span>Nvidia-equipped hardware Speedmatrix reportedly bought, Jun 2024–Feb 2026</span></div>
-<div class="read alarm"><b>63%</b><span>of 2,063 inbound shipment records to Speedmatrix list Aivres, a unit of Inspur, as shipper (Sayari)</span></div>
-<div class="read"><b>$118B</b><span>Nvidia's maximum guarantee exposure as of Oct 25, 2026</span></div>
-</div>
+<header class="band" style="padding-bottom:18px"><div class="wrap">
+<div class="crumb"><a href="#map">Home</a> › S11 research › Nvidia saga</div>
+<h1>The Huang Affair: Nvidia, Megaspeed and the chip-diversion trail</h1>
+<div class="stats" id="stats"></div>
 </div></header>
 
-<section class="band" id="network" style="padding-top:0"><div class="wrap">
-<h2>The network</h2>
-<p class="lede" style="margin:0 0 14px">Click an actor to open its file. Drag nodes to untangle them. Line style shows how solid each link is. A red ring marks a company on the U.S. Entity List.</p>
-<div class="board">
- <div>
-  <div class="tools" id="chips" role="group" aria-label="Filter actor groups"></div>
-  <div class="fig" id="fig"><svg id="net" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Network graph of actors in the Nvidia–Megaspeed affair"></svg></div>
+<section class="band" id="map" style="padding-top:0"><div class="wrap">
+<div class="app">
+ <div class="stage">
+  <div class="bar" role="toolbar" aria-label="Map controls">
+   <button class="tb" id="zin" aria-label="Zoom in">+</button><button class="tb" id="zout" aria-label="Zoom out">−</button>
+   <button class="tb" id="fit">Fit</button><button class="tb" id="lab" aria-pressed="false">All labels</button><button class="tb" id="rst">Re-layout</button>
+  </div>
+  <div class="bar" id="chips" role="group" aria-label="Filter groups"></div>
+  <div class="fig" id="fig"><svg id="net" role="img" aria-label="Relationship map of actors in the Nvidia–Megaspeed affair"></svg><div class="hint">Drag to pan · wheel to zoom · click a character</div></div>
   <div class="legend">
-   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="currentColor" stroke-width="2"/></svg>Corporate registry</span>
-   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--g-sup)" stroke-width="4"/></svg>Trade records</span>
-   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>Reported / alleged</span>
-   <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="var(--red)" stroke-width="2.5"/></svg>Official action</span>
+   <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#7b868f" stroke-width="2"/></svg>Registry</span>
+   <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--g-sup)" stroke-width="4"/></svg>Trade (width = shipments)</span>
+   <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#7b868f" stroke-width="2" stroke-dasharray="5 4"/></svg>Reported / alleged</span>
+   <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--red)" stroke-width="2.5"/></svg>Official action</span>
+   <span><svg width="16" height="16"><circle cx="8" cy="8" r="5" fill="#7b868f"/><circle cx="8" cy="8" r="7" fill="none" stroke="var(--red)" stroke-width="2"/></svg>Entity List</span>
   </div>
  </div>
- <aside class="dossier" id="dossier" aria-live="polite"></aside>
+ <aside class="side">
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" id="t-det" aria-controls="p-det" aria-selected="true">Details</button>
+   <button class="tab" role="tab" id="t-chr" aria-controls="p-chr" aria-selected="false">Characters</button>
+   <button class="tab" role="tab" id="t-rel" aria-controls="p-rel" aria-selected="false">Relationships</button>
+   <button class="tab" role="tab" id="t-shr" aria-controls="p-shr" aria-selected="false">Share</button>
+  </div>
+  <div class="pane det" id="p-det" role="tabpanel" aria-labelledby="t-det"></div>
+  <div class="pane" id="p-chr" role="tabpanel" aria-labelledby="t-chr" hidden><input class="search" id="cq" type="search" placeholder="Search characters or tags" aria-label="Search characters"><div id="chr"></div></div>
+  <div class="pane" id="p-rel" role="tabpanel" aria-labelledby="t-rel" hidden><div class="seg" id="evf"></div><div id="rels"></div></div>
+  <div class="pane share" id="p-shr" role="tabpanel" aria-labelledby="t-shr" hidden>
+   <h3>Share this map</h3>
+   <label for="slink">Link</label><div class="row"><input id="slink" readonly><button class="tb" data-copy="slink">Copy</button></div>
+   <label>QR code</label><div id="qr"></div><p class="small" id="qrn"></p>
+   <label for="semb">Embed</label><textarea id="semb" readonly></textarea><button class="tb" data-copy="semb" style="margin-top:6px">Copy embed code</button>
+   <label>Image</label><div class="row" style="flex-wrap:wrap"><button class="tb" id="csvg">Copy SVG</button><button class="tb" id="dpng">Download PNG</button></div>
+   <p class="ok" id="ok" role="status"></p>
+   <p class="small">Content CC BY-NC 4.0. Please credit "Trace Map, Nvidia saga" and keep the caveats.</p>
+  </div>
+ </aside>
 </div>
 </div></section>
 
-<section class="band" id="findings" style="background:var(--panel)"><div class="wrap">
-<h2>What the corporate and trade records add</h2>
-<p class="lede" style="margin:0 0 20px">News coverage follows the people. The records show how the companies are built. Each point below comes from Sayari data pulled on Nov. 30, 2026, and each one is a lead to check, not a conclusion.</p>
-<div class="finds">
- <article class="find"><h3>1. One importer, many sources, and an Entity-Listed parent at the top</h3>
- <p>Sayari holds 2,063 shipment records into Speedmatrix Sdn Bhd between Jan. 2, 2025 and Feb. 26, 2026. Nearly two-thirds of them name Aivres Systems as the shipper. Sayari's ownership data puts Aivres under Inspur Electronic Information and Inspur Group, and flags Aivres under the BIS 50% rule.</p>
- <div class="bars" id="supbars"></div>
- <p class="small">By departure country: USA 802, China 638, Hong Kong 350, Taiwan 121. The top product codes are network gear (8517.62), server parts (8473.30) and processing units (8471.50). One Feb. 26, 2026 line reads "NVIDIA GPU base board".</p></article>
-
- <article class="find"><h3>2. The same names on both sides of the ownership chain</h3>
- <p>Sayari lists Megaspeed International's past directors as Huang Le (Alice Huang), Hu Min, Meng Shuqi, Liu Jing, Cang Yang and others. Megaspeed's ownership trail runs through 7Road International HK to a Hong Kong entity that Sayari says is "possibly the same as" 第七大道 (7Road). That Chinese chain includes people named 胡敏, 孟书奇 and 刘静, which are the Chinese-character forms of Hu Min, Meng Shuqi and Liu Jing.</p>
- <p>Further up the same chain is a Ningbo investment partnership that Sayari flags as owned by a Chinese state-owned enterprise. Sayari marks this path as partial, and matching names is not proof that the people are the same. It is still the obvious thread to pull.</p></article>
-
- <article class="find"><h3>3. Shell-company signals</h3>
- <p>Speedmatrix, MSFusion and Megaspeed International Sdn Bhd were all registered in Malaysia in early 2024; the registration numbers start with 202401. Sayari flags all three as "controlled by mass business registration", meaning nominee-style officers. Megaspeed's Singapore office is flagged for mass address use.</p>
- <p>Swiftdata, Megaspeed's parent, is a 2023 registration (202343345K), which fits the November 2023 ownership change. Luxuriate Your Life, the company Singapore prosecutors tied to Li Ming, also shares a mass-use address.</p></article>
-
- <article class="find"><h3>4. Before and after the listing</h3>
- <p>A Sayari watchlist screen two hops out from Megaspeed International found no sanctioned party or politically exposed person. Sayari's entity records now carry U.S. BIS export-control flags on Megaspeed, Swiftdata, Speedmatrix and Megaspeed's Malaysian arm. That matches the Federal Register rule of Nov. 23, 2026.</p>
- <p>The listing came out the same day the board reinstated Huang. Until that date, nothing in these companies' official records would have stopped a counterparty from dealing with them.</p></article>
-
- <article class="find"><h3>5. Nvidia's own offshore layer</h3>
- <p>Sayari lists Nvidia subsidiaries in the British Virgin Islands (NVIDIA Global Ltd), the Cayman Islands (NVIDIA International Inc), Mauritius (NVIDIA Graphics Holding Co) and Hong Kong, plus Shanghai service companies. A Delaware entity, NVIDIA International, Inc., also has a Barbados address.</p>
- <p>Large chipmakers commonly use structures like these for tax and holding purposes, and nothing here suggests wrongdoing. They matter because they decide which Nvidia entity actually books each sale in Asia, and that is a question investigators will ask.</p></article>
-
- <article class="find"><h3>6. The money side of the story</h3>
- <p>Nvidia reported about $118B in maximum gross exposure on guarantees, roughly $105B of it tied to OpenAI's Ohio campus, plus about $32B in neocloud commitments. The WSJ reported that some of these financing deals were led by Huang's son-in-law, Nico Caprez, and that Kress pushed back on several of them.</p>
- <p>After the ouster, Kress said these guarantees only take effect once a project has its own financing and is built.</p></article>
+<section class="band" id="story" style="background:var(--panel)"><div class="wrap">
+<h2>The story behind the map</h2>
+<div class="reads">
+<div class="read"><b>11 days</b><span>Huang out (Nov 12) to reinstated (Nov 23)</span></div>
+<div class="read alarm"><b>7</b><span>entities added to the Entity List on Nov 23</span></div>
+<div class="read"><b>$4.8B</b><span>Nvidia-equipped hardware Speedmatrix reportedly bought</span></div>
+<div class="read alarm"><b>63%</b><span>of 2,063 Speedmatrix inbound shipment records come from Aivres, a unit of Inspur</span></div>
+<div class="read"><b>$118B</b><span>Nvidia's maximum guarantee exposure (Oct 25)</span></div>
+</div>
+<div class="story">
+<p><b>The personal layer.</b> Jensen Huang co-founded Nvidia in 1993 and ran it for 33 years. He resigned on Nov. 12, 2026, after admitting an affair with Alice Huang, a former Megaspeed executive whom U.S. intelligence agencies reportedly concluded was an asset for China. The New York Times also reported a separate relationship with an Nvidia executive.<sup><a href="#s3">3</a></sup><sup><a href="#s23">23</a></sup> CFO Colette Kress took over as interim CEO and Harvey Jones became the board's first chair.<sup><a href="#s1">1</a></sup> Eleven days later, after President Trump publicly pressed the board, it reinstated Huang. It said senior U.S. officials had told it his return posed no national-security risk.<sup><a href="#s2">2</a></sup><sup><a href="#s5">5</a></sup></p>
+<p><b>The corporate layer.</b> Megaspeed started as 7Road International, the Singapore arm of a Chinese gaming group. It was renamed in 2023, moved through a BVI company, and ended up owned by Swiftdata, a 2023 Singapore registration owned by CEO Tan Yong Pong. Within days of that change, Nvidia made it a Cloud Partner.<sup><a href="#s6">6</a></sup><sup><a href="#s9">9</a></sup> In early 2024 it set up three Malaysian companies. Sayari flags all three for mass business registration.</p>
+<p><b>The hardware layer.</b> The Malaysian arm, Speedmatrix, reportedly bought at least $4.8B of Nvidia-equipped hardware.<sup><a href="#s9">9</a></sup> Sayari's import records show who shipped it. The biggest shipper is Aivres Systems, which Sayari places under Inspur, a Chinese server maker on the Entity List. Taiwan's Giga Computing, China's H3C and two smaller Chinese firms follow.</p>
+<p><b>The state layer.</b> Commerce began investigating Megaspeed in 2024, and Nvidia cut it off in June 2025.<sup><a href="#s17">17</a></sup> Singapore held Alice Huang's passport and charged an associate, Li Ming, in a related case.<sup><a href="#s7">7</a></sup><sup><a href="#s8">8</a></sup> On the day Huang was reinstated, Commerce put six Megaspeed companies and an Alibaba unit on the Entity List.<sup><a href="#s10">10</a></sup> Huang faces House committees on Dec. 1 and the Senate Banking Committee on Dec. 3.<sup><a href="#s14">14</a></sup></p>
+<p><b>The money layer.</b> Nvidia had backstopped about $118B of customer projects, most of it for an OpenAI campus in Ohio. It had also committed about $32B to neoclouds. Some of those deals were led by Huang's son-in-law, and Kress reportedly pushed back on several.<sup><a href="#s11">11</a></sup><sup><a href="#s12">12</a></sup><sup><a href="#s21">21</a></sup></p>
 </div>
 </div></section>
 
-<section class="band" id="timeline"><div class="wrap">
-<h2>Timeline</h2>
-<ol class="tl" id="tl"></ol>
-</div></section>
+<section class="band" id="timeline"><div class="wrap"><h2>Timeline</h2><ol class="tl" id="tl"></ol></div></section>
 
-<section class="band" id="actors" style="background:var(--panel)"><div class="wrap">
-<h2>Actor directory</h2>
-<input class="search" id="q" type="search" placeholder="Search actors, e.g. Swiftdata" aria-label="Search actors">
-<div class="scroll"><table class="stack" id="dir"><thead><tr><th>Actor</th><th>Group</th><th>Role in the story</th><th>Links</th><th>Record</th></tr></thead><tbody></tbody></table></div>
-</div></section>
-
-<section class="band" id="method"><div class="wrap">
+<section class="band" id="method" style="background:var(--panel)"><div class="wrap">
 <h2>Method and caveats</h2>
-<div class="caveat">
-<p>Most of the claims here are still allegations. U.S. intelligence's reported view of Alice Huang has not been tested in court, and Beijing calls it "groundless speculation". Megaspeed denies wrongdoing and says Alice Huang left in August 2025. Nvidia says it found no evidence of chip smuggling. Malaysia's prime minister says there is no sign the chips left the country. No one on this map has been convicted of anything connected to this affair.</p>
-</div>
-<p class="lede">Corporate links, directors, shareholders and risk flags come from Sayari's knowledge graph (search, beneficial ownership, network traversal, upstream supply chain, trade facets and watchlist tools). Every Sayari-backed actor links to its record. Shipment counts are record counts, not dollar values or chip counts. News events come from reporting gathered with Tavily and are labelled "reported" on the graph. Residential addresses and personal ID numbers in the source records are left out on purpose. When Sayari records conflict (for example, several "Tan Yong Pong" entries), this map treats them as one person only where the identifiers line up.</p>
+<div class="caveat"><p>Most of the claims here are still allegations. Beijing calls the claim that Alice Huang is a spy "groundless speculation". Megaspeed denies wrongdoing and says she left in August 2025. Nvidia says it found no evidence of chip smuggling. Malaysia says there is no sign the chips were re-exported. No one on this map has been convicted of anything connected to this affair.</p></div>
+<p class="small" style="max-width:82ch;margin-top:14px">Corporate links, directors, shareholders, risk flags and trade counts come from Sayari's graph (search, beneficial ownership, traversal, upstream supply chain, trade facets and watchlist), pulled Nov 30, 2026. Events come from reporting gathered with Tavily. Shipment figures count records, not dollars or chips. Edges built only on name matches are labelled as such. Residential addresses and ID numbers in the source records are left out on purpose.</p>
 </div></section>
 
-<section class="band" id="sources" style="background:var(--panel)"><div class="wrap">
-<h2>Sources</h2>
-<ol class="src" id="srcs"></ol>
-</div></section>
+<section class="band" id="sources"><div class="wrap"><h2>Sources</h2><ol class="src" id="srcs"></ol></div></section>
 
-<footer class="band"><div class="wrap">Built with Sayari and Tavily data, compiled Nov. 30, 2026. Corrections are welcome. This is an analytical map of public reporting and records; it does not accuse any individual of a crime.</div></footer>
+<footer class="band"><div class="wrap"><span>Trace Map · Nvidia saga connection map · compiled Nov 30, 2026 with Sayari and Tavily.</span><span>This map is an interpretation of public records and reporting, not a finding of fact. Content <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; code MIT.</span></div></footer>
 
 <script>
 {
+const CANONICAL_URL='https://claude.ai/artifact/Gn6i87q5ZuonovirnZ9mVa'; // change to your GitHub Pages URL after deploying
 const SY='https://graph.sayari.com/resource/entity/';
 const G={nv:['NVIDIA corporate','--g-nv'],lead:['NVIDIA people','--g-lead'],ms:['Megaspeed network','--g-ms'],sup:['Hardware suppliers','--g-sup'],cn:['China-side & end users','--g-cn'],gov:['Governments & Congress','--g-gov'],fin:['Deals & partners','--g-fin']};
 const S=[
@@ -292,99 +312,160 @@ const E=[
 ['HOUSE','JH','briefing Dec 1','o'],['SENB','JH','hearing Dec 3','o'],['DEMS','JH','demand probes','p'],['MY','SPM','"no sign" of re-export','o'],['PRC','AH','denies spy claim','o'],
 ['NVDA','OAI','~$105B guarantee','o'],['NVDA','NEO','~$32B commitments','o'],['CK','OAI','reportedly opposed','p'],['NVDA','KIN','substrate deal','o'],['NVDA','SEMCO','substrate deal','o']
 ].map(a=>({a:a[0],b:a[1],l:a[2],t:a[3]}));
+
+const TAGS={NVDA:['Under investigation'],BOARD:['Investigating'],NVBVI:['Offshore'],NVCYM:['Offshore'],NVINTL:['Offshore'],NVMUS:['Offshore'],NVHK:['Offshore'],
+JH:['Reinstated','Under investigation'],CK:['Interim role'],AH:['Alleged','Barred (SG)'],HLBVI:['Offshore','Not in Sayari'],MSI:['Entity List','Under investigation','Denies wrongdoing'],
+SWD:['Entity List'],SPM:['Entity List','Shell signals'],MSF:['Entity List','Shell signals'],MSMY:['Shell signals','BIS-flagged'],MSID:['Entity List'],MSTH:['Entity List'],
+DIR:['Name match only'],NBSOE:['SOE-owned (flag)'],KW:['Detained (CN)'],LM:['Charged (SG)'],LYL:['Shell signals'],AIV:['BIS-flagged owner'],INSE:['BIS-flagged'],
+H3C:['BIS-flagged owner'],SMCI:['Denies wrongdoing'],APEX:['Entity List'],ALI:['Alleged'],PRC:['Denies']};
+const INI={NVDA:'NV',BOARD:'BD',NVBVI:'BVI',NVCYM:'KY',NVINTL:'NI',NVMUS:'MU',NVHK:'HK',NVSH:'SH',HLBVI:'HL',MSI:'MS',SWD:'SD',SPM:'SM',MSF:'MF',MSMY:'MY',MSID:'ID',MSTH:'TH',MSAU:'AU','7RHK':'7H','7RCN':'7R',DIR:'DR',NBSOE:'NB',LYL:'LY',AIV:'AV',INSE:'IE',INSG:'IG',GIGA:'GC',H3C:'H3',XYC:'XY',WHG:'WH',SMCI:'SMC',ALI:'AL',APEX:'AX',PRC:'CN',TRUMP:'DT',BIS:'BIS',DOJ:'DOJ',HOUSE:'HC',SENB:'SB',DEMS:'DM',SG:'SG',MY:'MY',OAI:'OA',NEO:'NC',WLRK:'WL',KIN:'KS',SEMCO:'SE'};
+const W8={AIV:1294,GIGA:181,XYC:110,H3C:80,WHG:45};
+N.forEach(n=>{n.tags=TAGS[n.id]||[];if(n.el&&!n.tags.includes('Entity List'))n.tags.unshift('Entity List');n.ini=INI[n.id]||n.label.replace(/\(.*?\)/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()});
+E.forEach(e=>{if(e.t==='t'&&e.b==='SPM')e.w=W8[e.a]||50});
 const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 N.forEach(n=>{n.deg=0;n.adj=[]});
-E.forEach(e=>{const A=byId[e.a],B=byId[e.b];A.deg++;B.deg++;A.adj.push([e,B]);B.adj.push([e,A]);});
+E.forEach(e=>{const A=byId[e.a],B=byId[e.b];A.deg++;B.deg++;A.adj.push([e,B,'out']);B.adj.push([e,A,'in']);});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const col=g=>css(G[g][1]);
+const EVN={r:'Registry',t:'Trade',p:'Reported',o:'Official'};
+const hot=t=>t==='Entity List'||/Charged|Detained/.test(t);
+const pills=n=>n.tags.map(t=>`<span class="pill ${hot(t)?'hot':/investigation|BIS|Alleged|Shell/.test(t)?'warn':''}">${esc(t)}</span>`).join('');
+document.getElementById('stats').innerHTML=`<span><b>${N.length}</b> characters</span><span><b>${E.length}</b> relationships</span><span class="el"><b>${N.filter(n=>n.el).length}</b> on the Entity List</span><span><b>${S.length}</b> cited sources</span><span>Updated Nov 30, 2026</span>`;
 
-// --- layout: simple force simulation with group anchors
-const W=1000,H=700;
-const anc={lead:[.2,.14],nv:[.13,.52],fin:[.2,.88],gov:[.52,.1],ms:[.5,.6],sup:[.86,.78],cn:[.85,.3]};
-N.forEach((n,i)=>{const a=anc[n.g];n.x=a[0]*W+Math.cos(i*2.4)*60;n.y=a[1]*H+Math.sin(i*2.4)*60;n.vx=0;n.vy=0;n.r=6+Math.min(n.deg,14)*1.25});
-function tick(alpha){
- for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j];let dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy||1;if(d2>160000)continue;const f=5200*alpha/d2,d=Math.sqrt(d2);dx/=d;dy/=d;p.vx-=dx*f;p.vy-=dy*f;q.vx+=dx*f;q.vy+=dy*f}
- E.forEach(e=>{const p=byId[e.a],q=byId[e.b];const dx=q.x-p.x,dy=q.y-p.y,d=Math.sqrt(dx*dx+dy*dy)||1,k=(d-95)*.025*alpha;p.vx+=dx/d*k;p.vy+=dy/d*k;q.vx-=dx/d*k;q.vy-=dy/d*k});
- N.forEach(n=>{const a=anc[n.g];n.vx+=(a[0]*W-n.x)*.02*alpha;n.vy+=(a[1]*H-n.y)*.02*alpha;if(n.fx==null){n.x+=n.vx;n.y+=n.vy}n.vx*=.6;n.vy*=.6;n.x=Math.max(85,Math.min(W-85,n.x));n.y=Math.max(24,Math.min(H-24,n.y))});
+// ---------- layout
+const W=1150,H=820;
+const anc={lead:[.2,.15],nv:[.12,.52],fin:[.2,.88],gov:[.52,.1],ms:[.47,.56],sup:[.9,.84],cn:[.86,.28]};
+function layout(){
+ N.forEach((n,i)=>{const a=anc[n.g];n.x=a[0]*W+Math.cos(i*2.4)*80;n.y=a[1]*H+Math.sin(i*2.4)*80;n.vx=n.vy=0;n.r=14+Math.min(n.deg,12)*1.2});
+ const tick=al=>{
+  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j];let dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy||1;if(d2>250000)continue;const f=6500*al/d2,d=Math.sqrt(d2);dx/=d;dy/=d;p.vx-=dx*f;p.vy-=dy*f;q.vx+=dx*f;q.vy+=dy*f}
+  E.forEach(e=>{const p=byId[e.a],q=byId[e.b];const dx=q.x-p.x,dy=q.y-p.y,d=Math.sqrt(dx*dx+dy*dy)||1,k=(d-110)*.022*al;p.vx+=dx/d*k;p.vy+=dy/d*k;q.vx-=dx/d*k;q.vy-=dy/d*k});
+  N.forEach(n=>{const a=anc[n.g];n.vx+=(a[0]*W-n.x)*.02*al;n.vy+=(a[1]*H-n.y)*.02*al;n.x+=n.vx;n.y+=n.vy;n.vx*=.6;n.vy*=.6});
+ };
+ for(let k=0;k<420;k++)tick(1-k/460);
 }
-for(let k=0;k<420;k++)tick(1-k/460);
+layout();
 
-const svg=document.getElementById('net');
+// ---------- view
+const svg=document.getElementById('net'),fig=document.getElementById('fig');
 const on=Object.fromEntries(Object.keys(G).map(g=>[g,true]));
-let sel=null;
+let sel=null,allLab=false,V={x:0,y:0,w:W,h:H};
+const setVB=()=>svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);
+function fit(){const vs=N.filter(n=>on[n.g]);if(!vs.length)return;let x0=Math.min(...vs.map(n=>n.x-n.r)),x1=Math.max(...vs.map(n=>n.x+n.r)),y0=Math.min(...vs.map(n=>n.y-n.r)),y1=Math.max(...vs.map(n=>n.y+n.r+22));
+ const pad=40,bw=x1-x0+pad*2,bh=y1-y0+pad*2,ar=fig.clientWidth/Math.max(fig.clientHeight,1);let w=bw,h=bh;if(w/h<ar)w=h*ar;else h=w/ar;V={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};setVB()}
+function zoom(f,cx,cy){const nw=Math.min(Math.max(V.w*f,W*.25),W*3);const k=nw/V.w;cx??=V.x+V.w/2;cy??=V.y+V.h/2;V={x:cx-(cx-V.x)*k,y:cy-(cy-V.y)*k,w:V.w*k,h:V.h*k};setVB()}
 function draw(){
  const vis=n=>on[n.g];
  const nb=sel?new Set([sel.id,...sel.adj.map(x=>x[1].id)]):null;
- const lines=E.filter(e=>vis(byId[e.a])&&vis(byId[e.b])).map(e=>{const p=byId[e.a],q=byId[e.b];
+ const red=css('--red'),grey='#7b868f',pur=col('sup'),card=css('--card'),ink=css('--ink'),cv=css('--canvas');
+ const defs=`<defs>${[['g',grey],['p',pur],['r',red]].map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
+ const ls=E.filter(e=>vis(byId[e.a])&&vis(byId[e.b])).map(e=>{const p=byId[e.a],q=byId[e.b];
+  const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+  const x1=p.x+ux*(p.r+2),y1=p.y+uy*(p.r+2),x2=q.x-ux*(q.r+(q.el?8:3)),y2=q.y-uy*(q.r+(q.el?8:3));
   const hi=sel&&(e.a===sel.id||e.b===sel.id),dim=sel&&!hi;
-  const st=e.t==='t'?`stroke="${col('sup')}" stroke-width="${hi?4.5:3}"`:e.t==='o'&&/Entity List|charged|investigation/.test(e.l)?`stroke="${css('--red')}" stroke-width="${hi?3:2}"`:`stroke="${css('--mut')}" stroke-width="${hi?2.4:1.3}"`;
-  const da=e.t==='p'?' stroke-dasharray="5 4"':'';
-  const mid=hi?`<text x="${(p.x+q.x)/2}" y="${(p.y+q.y)/2-4}" font-size="10" text-anchor="middle">${esc(e.l)}</text>`:'';
-  return `<line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" ${st}${da} opacity="${dim?.12:.85}"/>${mid}`}).join('');
- const nodes=N.filter(vis).map(n=>{const dim=nb&&!nb.has(n.id);const big=n.deg>=4||(nb&&nb.has(n.id));
-  return `<g class="n" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}" opacity="${dim?.22:1}" style="cursor:pointer">
-  ${n.el?`<circle cx="${n.x}" cy="${n.y}" r="${n.r+4.5}" fill="none" stroke="${css('--red')}" stroke-width="2.5"/>`:''}
-  <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${col(n.g)}" stroke="${css('--card')}" stroke-width="${sel&&sel.id===n.id?3:1.5}"/>
-  <text x="${n.x}" y="${n.y+n.r+13}" font-size="${big?13:11}" font-weight="${big?600:400}" text-anchor="middle">${esc(n.label.length>30&&!big?n.label.slice(0,28)+'…':n.label)}</text></g>`}).join('');
- svg.innerHTML=lines+nodes;
+  const isRed=e.t==='o'&&/Entity List|charged|investigation/i.test(e.l);
+  const c=e.t==='t'?pur:isRed?red:grey,m=e.t==='t'?'p':isRed?'r':'g';
+  const sw=e.t==='t'?1.5+Math.sqrt(e.w||20)/6:isRed?2.2:1.5;
+  const lab=(hi||allLab)&&!dim?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" font-size="12" text-anchor="middle" fill="${ink}" stroke="${cv}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(e.l)}</text>`:'';
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${hi?sw+1:sw}"${e.t==='p'?' stroke-dasharray="6 5"':''} marker-end="url(#ah-${m})" opacity="${dim?.1:.9}"/>${lab}`}).join('');
+ const ns=N.filter(vis).map(n=>{const dim=nb&&!nb.has(n.id),s=sel&&sel.id===n.id;
+  return `<g class="n" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}" opacity="${dim?.18:1}" style="cursor:pointer">
+  ${n.el?`<circle cx="${n.x}" cy="${n.y}" r="${n.r+5.5}" fill="none" stroke="${red}" stroke-width="3"/>`:''}
+  <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${col(n.g)}" stroke="${s?ink:card}" stroke-width="${s?3.5:2}"/>
+  <text x="${n.x}" y="${n.y+4.5}" font-size="${n.ini.length>2?11:13}" font-weight="700" text-anchor="middle" fill="#fff">${esc(n.ini)}</text>
+  <text x="${n.x}" y="${n.y+n.r+(n.el?22:17)}" font-size="${n.deg>=5?14:12.5}" font-weight="${n.deg>=5?600:500}" text-anchor="middle" fill="${ink}" stroke="${cv}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(n.label.length>32?n.label.slice(0,30)+'…':n.label)}</text></g>`}).join('');
+ svg.innerHTML=defs+ls+ns;
 }
-function dossier(n){
- const el=document.getElementById('dossier');
- if(!n){el.innerHTML=`<h3>How to read this</h3><p class="small">Pick any node. The thickest cluster in the middle is Megaspeed and its subsidiaries. Purple lines on the right are trade flows into Speedmatrix. Red lines are official actions.</p><p>Start with <button class="lnk" data-go="SPM">Speedmatrix</button>, <button class="lnk" data-go="AH">Alice Huang</button> or <button class="lnk" data-go="AIV">Aivres Systems</button>.</p>`;return}
+// ---------- panels
+const tabs=[...document.querySelectorAll('.tab')];
+function tab(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on})}
+tabs.forEach(t=>t.addEventListener('click',()=>tab(t.id)));
+function details(n){
+ const el=document.getElementById('p-det');
+ if(!n){el.innerHTML=`<h3>Start here</h3><p class="small">Each circle is a character, and each arrow is a relationship. The arrow's style tells you the evidence behind it. Red rings mark companies on the U.S. Entity List.</p><p>Suggested entry points:</p><ul>${['SPM','AH','AIV','JH','MSI'].map(i=>`<li><button class="lnk" data-go="${i}">${esc(byId[i].label)}</button></li>`).join('')}</ul><p class="small">The Characters and Relationships tabs list everything on the map.</p>`;return}
  const ss=n.s.map(i=>`<li><a href="${S[i][1]}" target="_blank" rel="noopener">${esc(S[i][0])}</a></li>`).join('');
- el.innerHTML=`<span class="tag" style="background:${col(n.g)};color:#fff">${esc(G[n.g][0])}</span>${n.el?'<span class="tag el">U.S. Entity List</span>':''}
- <h3 style="font-size:22px;margin:6px 0 4px">${esc(n.label)}</h3><p>${esc(n.d)}</p>
- ${n.sy?`<p><a href="${SY+n.sy}" target="_blank" rel="noopener">Open Sayari record ↗</a></p>`:'<p class="small">No Sayari record used; reported only.</p>'}
- <h3 style="margin-top:14px">Connections (${n.adj.length})</h3><ul>${n.adj.map(([e,o])=>`<li><button class="lnk" data-go="${o.id}">${esc(o.label)}</button> <span class="small">· ${esc(e.l)}${e.t==='p'?' (reported)':e.t==='t'?' (trade)':e.t==='r'?' (registry)':''}</span></li>`).join('')}</ul>
+ el.innerHTML=`<div style="display:flex;gap:12px;align-items:center"><span class="ini${n.el?' el':''}" style="background:${col(n.g)};width:48px;height:48px;font-size:15px">${esc(n.ini)}</span><div><h3 style="font-size:21px">${esc(n.label)}</h3><span class="small">${esc(G[n.g][0])}</span></div></div>
+ <div class="pills" style="margin-top:10px">${pills(n)}</div><p>${esc(n.d)}</p>
+ ${n.sy?`<p><a href="${SY+n.sy}" target="_blank" rel="noopener">Open Sayari record ↗</a></p>`:'<p class="small">No Sayari record used; this actor comes from reporting only.</p>'}
+ <h3 style="margin-top:14px">Relationships (${n.adj.length})</h3><ul>${n.adj.map(([e,o,dir])=>`<li><span class="ev ${e.t}">${EVN[e.t]}</span>${dir==='out'?'→':'←'} <button class="lnk" data-go="${o.id}">${esc(o.label)}</button> <span class="small">: ${esc(e.l)}</span></li>`).join('')}</ul>
  ${ss?`<h3 style="margin-top:14px">Sources</h3><ul>${ss}</ul>`:''}`;
 }
-function pick(id){sel=id?byId[id]:null;if(sel&&!on[sel.g]){on[sel.g]=true;chips()}draw();dossier(sel)}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){pick(b.dataset.go);if(ev.target.closest('#dir'))document.getElementById('network').scrollIntoView({behavior:'smooth'})}});
-// drag + click
-let drag=null,moved=false;
-const pt=ev=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);return p};
-svg.addEventListener('pointerdown',ev=>{const g=ev.target.closest('.n');moved=false;if(g){drag=byId[g.dataset.id];svg.setPointerCapture(ev.pointerId)}});
-svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev);drag.x=p.x;drag.y=p.y;moved=true;draw()});
-svg.addEventListener('pointerup',ev=>{if(drag&&!moved)pick(sel&&sel.id===drag.id?null:drag.id);else if(!drag&&!ev.target.closest('.n'))pick(null);drag=null});
-svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
+function characters(q){q=(q||'').toLowerCase();
+ document.getElementById('chr').innerHTML=Object.keys(G).map(g=>{const xs=N.filter(n=>n.g===g&&(!q||(n.label+' '+n.d+' '+n.tags.join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.deg-a.deg);
+  if(!xs.length)return'';return `<div class="gh"><i style="background:${col(g)}"></i>${esc(G[g][0])} · ${xs.length}</div>`+xs.map(n=>`<button class="card" data-go="${n.id}"><span class="ini${n.el?' el':''}" style="background:${col(n.g)}">${esc(n.ini)}</span><span><b>${esc(n.label)}</b><span class="r">${esc(n.d.split(/(?<=\.)\s/)[0])}</span><span class="pills">${pills(n)}</span></span></button>`).join('')}).join('')||'<p class="small">No characters match.</p>'}
+const evOn={r:true,t:true,p:true,o:true};
+function relations(){document.getElementById('evf').innerHTML=Object.entries(EVN).map(([k,v])=>`<button class="chip" data-ev="${k}" aria-pressed="${evOn[k]}"><span class="ev ${k}" style="margin:0">${v}</span>${E.filter(e=>e.t===k).length}</button>`).join('');
+ document.getElementById('rels').innerHTML=E.filter(e=>evOn[e.t]).map(e=>`<button class="rel" data-go="${e.a}"><span class="ev ${e.t}">${EVN[e.t]}</span><b>${esc(byId[e.a].label)}</b> → <b>${esc(byId[e.b].label)}</b> <em>: ${esc(e.l)}</em></button>`).join('')}
+document.getElementById('evf').addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(b){evOn[b.dataset.ev]=!evOn[b.dataset.ev];relations()}});
+document.getElementById('cq').addEventListener('input',e=>characters(e.target.value));
 function chips(){document.getElementById('chips').innerHTML=Object.entries(G).map(([k,v])=>`<button class="chip" data-g="${k}" aria-pressed="${on[k]}"><i style="background:${col(k)}"></i>${v[0]}</button>`).join('')}
-document.getElementById('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;on[b.dataset.g]=!on[b.dataset.g];if(sel&&!on[sel.g])sel=null;chips();draw();dossier(sel)});
-chips();draw();dossier(null);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{chips();draw()});
-new MutationObserver(()=>{chips();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-
-// supplier bars
-const sup=[['Aivres Systems',1294,1],['Giga Computing',181,0],['Aivres System (alt. record)',128,1],['Xiamen Yuanchou',110,0],['H3C Technologies',80,0],['Megaspeed Intl',50,0],['Wuhan Huagong',45,0]];
-document.getElementById('supbars').innerHTML=sup.map(s=>`<div class="bar"><span>${esc(s[0])}</span><span class="t"><i class="${s[2]?'hot':''}" style="width:${s[1]/1294*100}%"></i></span><em>${s[1].toLocaleString()}</em></div>`).join('')+'<p class="small">Shipment records into Speedmatrix by shipper (of 2,063). Red marks a shipper whose parent Sayari flags as Entity-Listed.</p>';
-
-// timeline
+document.getElementById('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;on[b.dataset.g]=!on[b.dataset.g];if(sel&&!on[sel.g]){sel=null;details(null)}chips();draw()});
+function pick(id,fromList){sel=id?byId[id]:null;if(sel&&!on[sel.g]){on[sel.g]=true;chips()}draw();details(sel);if(sel)tab('t-det');
+ if(sel&&fromList){const cx=V.x+V.w/2,cy=V.y+V.h/2;V.x+=sel.x-cx;V.y+=sel.y-cy;setVB()}
+ try{history.replaceState(null,'',sel?'#'+sel.id:location.pathname)}catch(e){}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){pick(b.dataset.go,true);if(window.innerWidth<900)fig.scrollIntoView({behavior:'smooth',block:'center'})}});
+// ---------- pointer: drag node / pan / wheel zoom
+const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect(),k=Math.max(V.w/r.width,V.h/r.height),ox=(r.width*k-V.w)/2,oy=(r.height*k-V.h)/2;return{x:V.x-ox+(cx-r.left)*k,y:V.y-oy+(cy-r.top)*k,k}};
+let drag=null,pan=null,moved=false,st=[0,0];const pts=new Map();
+svg.addEventListener('pointerdown',ev=>{pts.set(ev.pointerId,[ev.clientX,ev.clientY]);svg.setPointerCapture(ev.pointerId);moved=false;st=[ev.clientX,ev.clientY];const g=ev.target.closest('.n');
+ if(g)drag=byId[g.dataset.id];else{pan={cx:ev.clientX,cy:ev.clientY,vx:V.x,vy:V.y};svg.classList.add('panning')}});
+svg.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId))return;const prev=pts.get(ev.pointerId);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+ if(pts.size===2){const [a,b]=[...pts.values()];const d1=Math.hypot(a[0]-b[0],a[1]-b[1]);const other=[...pts.entries()].find(([k])=>k!==ev.pointerId)[1];const d0=Math.hypot(prev[0]-other[0],prev[1]-other[1]);if(d0>0){const m=toSvg((a[0]+b[0])/2,(a[1]+b[1])/2);zoom(d0/d1,m.x,m.y)}moved=true;pan=null;drag=null;return}
+ if(Math.hypot(ev.clientX-st[0],ev.clientY-st[1])>4)moved=true;if(!moved)return;
+ if(drag){const p=toSvg(ev.clientX,ev.clientY);drag.x=p.x;drag.y=p.y;draw()}
+ else if(pan){const k=toSvg(0,0).k;V.x=pan.vx-(ev.clientX-pan.cx)*k;V.y=pan.vy-(ev.clientY-pan.cy)*k;setVB()}});
+const up=ev=>{pts.delete(ev.pointerId);svg.classList.remove('panning');
+ if(drag&&!moved)pick(sel&&sel.id===drag.id?null:drag.id);else if(pan&&!moved)pick(null);drag=null;pan=null};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const p=toSvg(ev.clientX,ev.clientY);zoom(ev.deltaY>0?1.12:1/1.12,p.x,p.y)},{passive:false});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sel)pick(null)});
+document.getElementById('zin').onclick=()=>zoom(1/1.25);document.getElementById('zout').onclick=()=>zoom(1.25);document.getElementById('fit').onclick=fit;
+document.getElementById('lab').onclick=e=>{allLab=!allLab;e.currentTarget.setAttribute('aria-pressed',allLab);draw()};
+document.getElementById('rst').onclick=()=>{layout();draw();fit()};
+// ---------- share
+const ok=m=>{const o=document.getElementById('ok');o.textContent=m;setTimeout(()=>o.textContent='',2500)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);ok('Copied.')}catch(e){ok('Copy blocked here. Select the text and copy it by hand.')}};
+document.getElementById('slink').value=CANONICAL_URL;
+document.getElementById('semb').value=`<iframe src="${CANONICAL_URL}" width="100%" height="720" style="border:1px solid #ccc;border-radius:8px" allowfullscreen title="Nvidia saga connection map"></iframe>`;
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(document.getElementById(b.dataset.copy).value));
+try{if(window.QRCode){new QRCode(document.getElementById('qr'),{text:CANONICAL_URL,width:150,height:150,correctLevel:QRCode.CorrectLevel.M});document.getElementById('qrn').textContent='Scan to open the map on another device.'}else throw 0}catch(e){document.getElementById('qr').style.display='none';document.getElementById('qrn').textContent='The QR code library could not load here. Use the link above.'}
+const svgText=()=>{const c=svg.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',1600);c.setAttribute('height',Math.round(1600*V.h/V.w));c.insertAdjacentHTML('afterbegin',`<rect x="${V.x}" y="${V.y}" width="${V.w}" height="${V.h}" fill="${css('--canvas')}"/>`);c.querySelectorAll('text').forEach(t=>t.setAttribute('font-family','Inter, Arial, sans-serif'));return new XMLSerializer().serializeToString(c)};
+document.getElementById('csvg').onclick=()=>copy(svgText());
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const dp=document.getElementById('dpng');
+if(framed)dp.hidden=true;else dp.onclick=()=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=1600;cv.height=Math.round(1600*V.h/V.w);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nvidia-saga-map.png';a.click();ok('PNG downloaded.')})};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgText())};
+// ---------- timeline + sources
 const T=[
 ['2015','7Road International incorporated in Singapore (UEN 201535940Z).',0],
 ['Oct 2022','U.S. imposes sweeping curbs on advanced AI chip sales to China.',0],
-['Mar 2023','7Road International is renamed Megaspeed International, with Alice Huang as a managing director.',0],
+['Mar 2023','7Road International renamed Megaspeed International; Alice Huang becomes a managing director.',0],
 ['Nov 2023','Ownership moves to Swiftdata. Days later Nvidia makes Megaspeed a Cloud Partner.',0],
 ['Early 2024','Speedmatrix, MSFusion and Megaspeed International Sdn Bhd are registered in Malaysia.',0],
 ['Jun 2024','Speedmatrix starts receiving large AI hardware shipments.',0],
 ['2024','Commerce opens an export-control investigation into Megaspeed.',0],
-['Feb 2025','Singapore opens a probe into Megaspeed and charges Li Ming and others in a separate server-transshipment case.',1],
-['Jun 2025','Nvidia puts Megaspeed on its no-sell list. U.S. and Singapore officials carry out an on-site end-use check.',1],
+['Feb 2025','Singapore opens a probe into Megaspeed and charges Li Ming in a separate case.',1],
+['Jun 2025','Nvidia puts Megaspeed on its no-sell list; U.S. and Singapore officials carry out an end-use check.',1],
 ['Aug 2025','Megaspeed says Alice Huang has left the company.',0],
-['Feb 26, 2026','Last inbound shipment to Speedmatrix in Sayari’s Malaysian import data.',0],
-['Nov 8, 2026','Huang apologizes publicly for being "unfaithful to my wife".',0],
-['Nov 11, 2026','NYT reports a second affair, and the board meets overnight.',0],
-['Nov 12, 2026','Huang resigns. Kress becomes interim CEO and Jones is named chair.',1],
-['Nov 17, 2026','Q3 revenue comes in at $115.8B. The board creates a national-security committee and says it will not reinstate Huang.',0],
-['Nov 18, 2026','Nvidia spells out when its neocloud loan guarantees take effect.',0],
-['Nov 23, 2026','Huang is reinstated and the stock jumps about 31%. Commerce adds 7 entities to the Entity List the same day.',1],
-['Dec 1–3, 2026','Huang is scheduled for a House briefing (Dec 1) and a Senate Banking hearing (Dec 3).',1]];
+['Feb 26, 2026','Last inbound Speedmatrix shipment in Sayari’s Malaysian import data.',0],
+['Nov 8, 2026','Huang publicly apologizes for being "unfaithful to my wife".',0],
+['Nov 11, 2026','NYT reports a second affair; the board meets overnight.',0],
+['Nov 12, 2026','Huang resigns. Kress becomes interim CEO; Jones becomes chair.',1],
+['Nov 17, 2026','Q3 revenue of $115.8B. Board sets up a national-security committee and says it won’t reinstate Huang.',0],
+['Nov 18, 2026','Nvidia spells out when its guarantees take effect.',0],
+['Nov 23, 2026','Huang reinstated; stock up ~31%. Commerce adds 7 entities to the Entity List.',1],
+['Dec 1–3, 2026','House briefing (Dec 1) and Senate Banking hearing (Dec 3).',1]];
 document.getElementById('tl').innerHTML=T.map(t=>`<li class="${t[2]?'hot':''}"><time>${esc(t[0])}</time><span>${esc(t[1])}</span></li>`).join('');
-
-// directory
-const tb=document.querySelector('#dir tbody');
-function dir(q){q=(q||'').toLowerCase();tb.innerHTML=N.filter(n=>!q||(n.label+' '+n.d).toLowerCase().includes(q)).sort((a,b)=>b.deg-a.deg).map(n=>`<tr><td><button class="lnk" data-go="${n.id}" style="font-weight:600">${esc(n.label)}</button>${n.el?' <span class="tag el" style="font-size:12px;padding:1px 6px;border-radius:3px;background:var(--red);color:#fff">EL</span>':''}</td><td>${esc(G[n.g][0])}</td><td>${esc(n.d)}</td><td class="r">${n.deg}</td><td>${n.sy?`<a href="${SY+n.sy}" target="_blank" rel="noopener">Sayari ↗</a>`:'Reported'}</td></tr>`).join('')}
-document.getElementById('q').addEventListener('input',e=>dir(e.target.value));dir();
-document.getElementById('srcs').innerHTML=S.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')+`<li>Sayari Graph records linked from each actor (graph.sayari.com), pulled Nov 30, 2026</li>`;
+document.getElementById('srcs').innerHTML=S.map((s,i)=>`<li id="s${i+1}"><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')+'<li>Sayari Graph records linked from each character (graph.sayari.com), pulled Nov 30, 2026</li>';
+// ---------- boot
+chips();relations();characters();draw();
+const start=location.hash.slice(1);
+requestAnimationFrame(()=>{fit();if(fig.clientWidth<600)zoom(.5);if(byId[start])pick(start,true);else details(null)});
+new ResizeObserver(()=>{const ar=fig.clientWidth/Math.max(fig.clientHeight,1);const cx=V.x+V.w/2,cy=V.y+V.h/2;V.h=V.w/ar;V.y=cy-V.h/2;setVB()}).observe(fig);
+const redraw=()=>{chips();relations();characters(document.getElementById('cq').value);draw();details(sel)};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }
 </script>
 </body>
