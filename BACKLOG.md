@@ -19,6 +19,19 @@ Priority: **P0** must have · **P1** should · **P2** could. Size: S < ½ day ·
 | BL-11 | Light and dark themes, keyboard access, responsive layout to 360px | P0 | M |
 | BL-12 | Concept, spec, plan, backlog, README | P0 | S |
 
+## Done (v2.0)
+
+| ID | Item | P | Size |
+|---|---|---|---|
+| BL-29 | Story, Timeline, Method and Sources as separate top-level tabs with hash routes | P0 | S |
+| BL-30 | Assembly view: isometric exploded GPU build, 8 stages, play/step/explode, product vs news labels | P0 | L |
+| BL-31 | Country route strip for each stage | P1 | S |
+| BL-32 | Stage ↔ map focus mode ("Show these actors on the map") | P0 | M |
+| BL-33 | Illustrated profile cards with country badge (no photos) | P1 | S |
+| BL-37 | Smooth graphics: persistent SVG DOM, live force simulation (drag pulls neighbours), eased camera for fit/zoom/centre, hover highlight, selection glow and pop, cascading eased assembly transitions, soft shadow, view fade-ins, reduced-motion fallback | P0 | M |
+| BL-38 | Realistic assembly render: lit materials projected onto isometric faces (PCB traces, gold fingers, iridescent wafer with die grid, glossy dies, layered HBM, ABF substrate with capacitors, server rack with mesh fronts and blinking LEDs), contact shadows, pill labels | P0 | M |
+| BL-34 | Timeline events and story layers link to actors on the map | P1 | S |
+
 ## Next
 
 | ID | Item | P | Size | Acceptance |
@@ -38,6 +51,8 @@ Priority: **P0** must have · **P1** should · **P2** could. Size: S < ½ day ·
 | BL-25 | CI: JSON schema check, link checker, Playwright screenshots | P2 | M | GitHub Action passes on PR |
 | BL-26 | Accessibility audit (axe) and a screen-reader text alternative of the graph | P1 | M | No serious axe violations |
 | BL-27 | Add an Nvidia → Aivres/Inspur supply path from Sayari, if one exists | P2 | M | A path appears, or a "none found" note |
+| BL-35 | Rubin vs Blackwell toggle in the Assembly view (N3, HBM4 288 GB) | P2 | M | Toggle swaps the die and HBM specs and their sources |
+| BL-36 | Animate actual Sayari trade flows on the route strip (counts per country) | P2 | M | Route tiles show record counts from facets |
 | BL-28 | Localisation: Chinese-name aliases shown on cards | P2 | S | Cards show 中文 names where Sayari has them |
 
 ## Open questions

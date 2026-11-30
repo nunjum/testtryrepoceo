@@ -1,4 +1,4 @@
-# Specification v1.0
+# Specification v2.0
 
 ## 1. Scope
 
@@ -118,3 +118,42 @@ Each tag has a fixed colour. `Entity List` is always alarm red (#e8251a) and als
 ## 8. Out of scope for v1
 
 Live Sayari or Tavily API calls from the browser, user editing or saving, multiple maps, and authentication.
+
+## 9. v2 additions
+
+### 9.1 View tabs
+The top bar holds six tabs: **Map · Assembly · Story · Timeline · Method · Sources**. Only one view shows at a time. The hash routes are `#map`, `#map-<ID>` (map with a node selected), `#assembly`, `#story`, `#timeline`, `#method` and `#sources`.
+
+### 9.2 Assembly view (the news as a chip build)
+- **Bench.** An isometric, exploded SVG of a GPU package with eight parts: wafer + ABF, compute dies, 8 HBM stacks, ABF substrate, CoWoS-L interposer, test plane, board, and rack. Parts drop in stage by stage; the current part has a red outline.
+- **Controls.** Previous and next (or ← →), Play build (2.6 s per stage), Exploded/Assembled toggle, and Product labels / News labels.
+- **Route strip.** A row of country tiles (JP, KR, TW, US, CN, SG, MY). The current stage's countries are outlined in red, and countries from earlier stages stay filled.
+- **Sheet.** Shows how the stage is built, suppliers with country codes, and sources. Below that, a dark "In the news at this layer" card gives a headline figure, a short text, actor buttons, and "Show these actors on the map".
+
+| # | Product stage | News layer |
+|---|---|---|
+| 1 | Raw materials (wafer, ABF) | Money: $118B guarantees |
+| 2 | Logic die (TSMC 4NP/N3) | The core: Jensen Huang |
+| 3 | HBM (8 stacks) | Eight stacks of scrutiny |
+| 4 | ABF substrate (Ibiden, Kinsus, SEMCO) | The base: who owns Megaspeed |
+| 5 | CoWoS-L packaging | The interposer: Alice Huang and Megaspeed |
+| 6 | Test | Vetting that failed: Cloud Partner → no-sell list |
+| 7 | Server assembly | Shipped to Speedmatrix (Aivres 63%) |
+| 8 | Deployment | Racked, rented, Entity-Listed |
+
+### 9.3 Map focus mode
+Opening the map from a stage or story layer highlights that set of actors, fits the view to them, and shows a "Showing: …" bar with a **Show everyone** button.
+
+### 9.4 Actor profile card
+Each card has an illustrated portrait by type (person, public body, organisation, or group) with a country badge, plus the caption "Illustration, not a photo". There are no photographs of real people.
+
+### 9.5 Story and timeline
+The story is presented as five layer cards, each with actor pills and a "Show this layer on the map" button. Every timeline event lists its actors as buttons that open the map.
+
+## 10. Motion (v2.1)
+- **Map:** the DOM is built once and only updated on filter or theme changes. Positions are updated in place every frame. A live force simulation (alpha decays ×0.965 per frame) runs while a node is dragged, so its neighbours follow. Fit, zoom buttons, centring and focus use an eased camera (cubic in-out, 320–520 ms). Hover lightly highlights a node's neighbours. The selected node pops (spring scale 1.14) and gets a soft glow. Opacity changes fade over 0.35 s.
+- **Assembly:** parts and labels are persistent groups that animate `transform` and `opacity` (1 s, `cubic-bezier(.22,1,.36,1)`), with 40 ms staggered cascades when exploding or assembling. A blurred shadow sits under the build, and the test scan uses an eased spline.
+- **Reduced motion:** with `prefers-reduced-motion`, transitions are turned off and the simulation settles instantly.
+
+## 11. Rendering (v2.2)
+The Assembly view draws each face's detail in flat coordinates, then maps it onto the isometric face with an affine `matrix()` per plane (top, front-left, front-right). That lets traces, pads, die grids and text foreshorten correctly. Materials are SVG gradients and patterns, with lighting from a single source at the upper left: a `lit` or `gloss` overlay on top faces and darker gradients on the sides. Each part has a blurred contact shadow, the scene has a studio floor glow, and labels sit in pills. In the assembled view only the current stage's label is shown.

@@ -9,10 +9,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* VOICE: investigative and clinical; allegations labelled as allegations
-   IDEA: a relationship-map drawing board, characters pinned and linked by labelled arrows
-   PICTURE: zoomable dot-grid canvas of initials badges with directed, evidence-styled links
-   COLOUR and TYPE: steel panel, black, white, alarm red for the Entity List; Inter Tight + Inter
-   LAYOUT: top bar + title/stats, canvas | tabbed side panel, then story, timeline, method, sources, footer */
+   IDEA: an analyst's board in two halves: a relationship map, and a chip assembly line where each layer is a piece of the story
+   PICTURE: zoomable dot-grid map; isometric exploded GPU package that builds itself stage by stage
+   COLOUR and TYPE: steel panel, black, white, alarm red for the Entity List; real material colours (PCB green, ABF amber, silicon); Inter Tight + Inter
+   LAYOUT: top bar with view tabs; title + stats; one view at a time */
 :root{color-scheme:light dark;
 --bg:light-dark(#e9edf0,#16191c);--panel:light-dark(#d5dbe0,#1f2327);--card:light-dark(#f7f9fa,#23282d);--canvas:light-dark(#fbfcfc,#1a1d20);
 --ink:light-dark(#0d0f11,#f2f4f5);--mut:light-dark(#4a5560,#a3adb6);--line:light-dark(#b7c0c8,#3a4148);--dot:light-dark(#d3d9de,#2c3237);
@@ -23,46 +23,58 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(28px,3.6vw,44px);font-weight:700}
-h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;margin-bottom:14px}
+h1{font-size:clamp(26px,3.2vw,40px);font-weight:700}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:600;margin-bottom:12px}
 h3{font-size:18px;font-weight:600}
 a{color:inherit}
 button{font:inherit;color:inherit}
-.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}
+.band{padding:clamp(20px,3vw,44px) max(4vw,16px)}
 .wrap{max-width:1320px;margin:0 auto}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(4vw,16px);background:var(--ink);color:var(--bg);font-size:14px}
-.top .brand{font:700 16px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px}
-.top .brand i{width:14px;height:14px;border-radius:50%;background:var(--red);display:inline-block;box-shadow:10px 0 0 -3px var(--bg)}
-.top nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-.top nav a{color:var(--bg);text-decoration:none;padding:6px 10px;border-radius:4px}
-.top nav a:hover,.top nav a:focus-visible{background:var(--red);color:#fff;outline:none}
-.crumb{font-size:14px;color:var(--mut);margin-bottom:8px}
-.crumb a{color:var(--mut)}
-.stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:15px;color:var(--mut)}
-.stats b{color:var(--ink);font-weight:600}
-.stats .el b{color:var(--red)}
-/* app */
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;border:2px solid var(--line);background:var(--panel)}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
-.stage{display:flex;flex-direction:column;border-right:2px solid var(--line)}
-@media(max-width:900px){.stage{border-right:0;border-bottom:2px solid var(--line)}}
-.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:2px solid var(--line)}
+/* top bar + view tabs */
+.top{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:8px max(4vw,16px);background:var(--ink);color:var(--bg);position:relative;z-index:10}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.brand{font:700 16px "Inter Tight",sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{width:14px;height:14px;border-radius:50%;background:var(--red);display:inline-block;box-shadow:10px 0 0 -3px var(--bg);margin-right:8px}
+.views{display:flex;gap:2px;overflow-x:auto;flex:1}
+.views button{flex:none;background:none;border:0;color:var(--bg);opacity:.75;padding:10px 14px;min-height:44px;border-radius:6px;cursor:pointer;font-weight:600;font-size:14.5px}
+.views button[aria-selected=true]{opacity:1;background:var(--red);color:#fff}
+.views button:hover{opacity:1}
+.views button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14.5px;color:var(--mut)}
+.stats b{color:var(--ink);font-weight:600}.stats .el b{color:var(--red)}
+.view[hidden]{display:none}
+/* shared controls */
 .tb{border:1.5px solid var(--line);background:var(--card);border-radius:6px;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:500}
 .tb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tb.go{background:var(--red);border-color:var(--red);color:#fff}
 .chip{font:500 13.5px Inter,sans-serif;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 9px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .chip[aria-pressed=false]{opacity:.42}
 @media(max-width:600px){#chips{flex-wrap:nowrap;overflow-x:auto}#chips .chip{flex:none}}
-:is(.chip,.tb,.tab,.card,.rel,.lnk):focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.fig{position:relative;flex:1;min-height:620px;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px;touch-action:none;overflow:hidden}
+:is(.chip,.tb,.tab,.card,.rel,.lnk,.dotb,.lay):focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:13.5px;color:var(--mut)}
+.lnk{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left}
+.pill{font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.pill.hot{background:var(--red);border-color:var(--red);color:#fff}
+.pill.warn{border-color:var(--red);color:var(--red)}
+.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+/* map app */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;border:2px solid var(--line);background:var(--panel)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;border-right:2px solid var(--line)}
+@media(max-width:900px){.stage{border-right:0;border-bottom:2px solid var(--line)}}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:2px solid var(--line);align-items:center}
+.fig{position:relative;flex:1;min-height:600px;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px;touch-action:none;overflow:hidden}
 @media(max-width:900px){.fig{min-height:460px}}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .fig>svg.panning{cursor:grabbing}
 .hint{position:absolute;left:10px;bottom:10px;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);padding:4px 8px;border-radius:4px;pointer-events:none}
+.focusbar{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:14px}
+.focusbar[hidden]{display:none}
+.focusbar button{background:var(--bg);color:var(--ink);border:0;border-radius:4px;padding:5px 10px;cursor:pointer;margin-left:auto}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);padding:8px 12px;border-top:2px solid var(--line)}
 .legend svg{vertical-align:middle;margin-right:5px}
 svg text{font-family:Inter,sans-serif}
-/* side panel */
 .side{display:flex;flex-direction:column;max-height:760px}
 @media(max-width:900px){.side{max-height:none}}
 .tabs{display:flex;border-bottom:2px solid var(--line)}
@@ -75,46 +87,93 @@ svg text{font-family:Inter,sans-serif}
 .gh i{width:9px;height:9px;border-radius:50%}
 .card{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
 .card:hover{border-color:var(--ink)}
-.ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px "Inter Tight",sans-serif;position:relative}
+.ini{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px "Inter Tight",sans-serif}
 .ini.el{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--red)}
 .card b{display:block;font-size:15px;line-height:1.25}
 .card span.r{display:block;font-size:13.5px;color:var(--mut);line-height:1.35;margin-top:2px}
-.pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.pill{font-size:12px;line-height:1;padding:4px 7px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
-.pill.hot{background:var(--red);border-color:var(--red);color:#fff}
-.pill.warn{border-color:var(--red);color:var(--red)}
 .rel{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer;font-size:14px;line-height:1.4}
 .rel:hover{background:var(--card)}
 .rel em{font-style:normal;color:var(--mut)}
 .ev{display:inline-block;font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;margin-right:6px;vertical-align:1px;color:#fff}
 .ev.r{background:#5b6670}.ev.t{background:var(--g-sup)}.ev.p{background:none;color:var(--mut);border:1px dashed var(--mut)}.ev.o{background:var(--red)}
 .seg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+/* profile card */
+.prof{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+.port{width:96px;height:112px;border-radius:8px;overflow:hidden;position:relative}
+.port svg{display:block;width:100%;height:100%}
+.port .cc{position:absolute;right:5px;bottom:5px;background:var(--ink);color:var(--bg);font:700 11px Inter,sans-serif;padding:2px 5px;border-radius:3px}
+.prof h3{font-size:20px}
 .det p{margin:8px 0}
 .det ul{padding-left:18px;margin:6px 0}
 .det li{margin:5px 0;font-size:14.5px}
-.lnk{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;text-align:left}
-.small{font-size:13.5px;color:var(--mut)}
 .share label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .share .row{display:flex;gap:6px}
 .share input,.share textarea{flex:1;font:13.5px ui-monospace,Menlo,monospace;padding:9px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
 .share textarea{height:96px;resize:vertical}
-#qr{background:#fff;padding:10px;display:inline-block;border-radius:6px;min-height:20px}
+#qr{background:#fff;padding:10px;display:inline-block;border-radius:6px}
 #qr img,#qr canvas{display:block;width:150px;height:150px}
 .ok{color:var(--g-nv);font-size:13px;min-height:18px}
-/* story */
-.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:18px 0 24px}
+/* assembly */
+.asm{display:grid;grid-template-columns:minmax(0,1fr) 400px;border:2px solid var(--line);background:var(--panel)}
+@media(max-width:980px){.asm{grid-template-columns:minmax(0,1fr)}}
+.bench{position:relative;background:linear-gradient(var(--canvas),var(--card));border-right:2px solid var(--line);display:flex;flex-direction:column}
+@media(max-width:980px){.bench{border-right:0;border-bottom:2px solid var(--line)}}
+.isofig{position:relative;min-height:470px;flex:1}
+@media(max-width:600px){.isofig{min-height:340px}}
+.isofig svg{position:absolute;inset:0;width:100%;height:100%}
+.part,.plab{transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .55s ease;will-change:transform,opacity}
+.part .face{transition:stroke .3s,stroke-width .3s}
+#net .n{transition:opacity .35s ease}#net .n .core{transform-box:fill-box;transform-origin:center;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+#net .n.sel .core{transform:scale(1.14)}#net .n .halo{opacity:0;transition:opacity .35s}#net .n.sel .halo{opacity:.45}
+#net .e{transition:opacity .35s ease,stroke-width .25s}#net .el{transition:opacity .3s ease;pointer-events:none}
+#net{shape-rendering:geometricPrecision;text-rendering:geometricPrecision}
+.view:not([hidden]){animation:vin .35s ease both}@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pane,.sheet{animation:none}.det>*,.sheet>*{animation:vin .3s ease both}
+.part.cur .face{stroke:var(--red);stroke-width:2.4}
+.steps{display:flex;gap:4px;overflow-x:auto;padding:10px;border-top:2px solid var(--line)}
+.dotb{flex:1 0 auto;min-width:92px;background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer;text-align:left;font-size:12.5px;line-height:1.25}
+.dotb b{display:block;font:700 15px "Inter Tight",sans-serif}
+.dotb[aria-current=step]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+.dotb.done{opacity:.8}
+.route{display:flex;gap:4px;padding:10px;border-top:2px solid var(--line);flex-wrap:wrap;align-items:center}
+.cty{display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 9px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);opacity:.45}
+.cty b{font:700 12px Inter,sans-serif;background:var(--ink);color:var(--bg);border-radius:3px;padding:1px 4px}
+.cty.on{opacity:1;border-color:var(--ink)}
+.cty.now{opacity:1;border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.arrow{color:var(--mut);font-size:13px}
+.lab{position:absolute;left:12px;top:12px;font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:4px 8px}
+.sheet{padding:18px;overflow:auto;max-height:760px}
+@media(max-width:980px){.sheet{max-height:none}}
+.sheet h3{font-size:22px;margin:2px 0 6px}
+.kicker{font:600 13px Inter,sans-serif;color:var(--mut)}
+.who{list-style:none;padding:0;margin:10px 0}
+.who li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.who li b.c{font:700 12px Inter,sans-serif;background:var(--ink);color:var(--bg);border-radius:3px;padding:2px 5px;height:fit-content;text-align:center}
+.news{margin-top:16px;background:var(--ink);color:var(--bg);border-radius:10px;padding:16px}
+.news .kicker{color:var(--bg);opacity:.75}
+.news h3{color:var(--bg)}
+.news .fig2{font:700 30px "Inter Tight",sans-serif;color:#ff6a5f;margin:4px 0}
+.news .tb{background:var(--bg);color:var(--ink);border-color:var(--bg);margin-top:8px}
+.news .act{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.news .act button{background:none;border:1px solid rgba(255,255,255,.35);color:var(--bg);border-radius:999px;padding:4px 9px;font-size:12.5px;cursor:pointer}
+/* story/timeline */
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.lay{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:18px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.lay p{margin:4px 0;font-size:15.5px}
+.lay .n{font:700 13px Inter,sans-serif;color:var(--red)}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin:0 0 22px}
 .read{background:var(--card);padding:14px 16px}
 .read b{display:block;font:700 clamp(24px,3vw,32px)/1.05 "Inter Tight",sans-serif;white-space:nowrap}
 .read span{font-size:13.5px;color:var(--mut)}
 .read.alarm b{color:var(--red)}
-.story{columns:2 380px;column-gap:40px}
-.story p{margin:0 0 14px;break-inside:avoid}
 sup a{text-decoration:none;font-weight:600;color:var(--red)}
-.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink)}
-.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:8px 0 8px 16px;position:relative}
-.tl li::before{content:"";position:absolute;left:-8px;top:15px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink);max-width:900px}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:14px;padding:10px 0 10px 16px;position:relative}
+.tl li::before{content:"";position:absolute;left:-8px;top:17px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
 .tl li.hot::before{border-color:var(--red);background:var(--red)}
 .tl time{font:600 15px "Inter Tight",sans-serif;white-space:nowrap}
+.tl .ppl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tl .ppl button{font-size:12.5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 9px;cursor:pointer}
 @media(max-width:600px){.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
 .caveat{border-left:4px solid var(--red);padding:10px 16px;background:var(--card);max-width:82ch}
 .src{columns:2 320px;column-gap:28px;padding-left:22px;font-size:14.5px}
@@ -122,20 +181,27 @@ sup a{text-decoration:none;font-weight:600;color:var(--red)}
 footer{background:var(--ink);color:var(--bg);font-size:14px}
 footer a{color:var(--bg)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,.part,.plab{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="top"><span class="brand"><i></i>Trace Map</span><span>S11 · Sayari × Tavily</span>
-<nav aria-label="Sections"><a href="#map">Map</a><a href="#story">Story</a><a href="#timeline">Timeline</a><a href="#method">Method</a><a href="#sources">Sources</a></nav></div>
+<div class="top"><span class="brand"><i></i>Trace Map</span>
+<div class="views" role="tablist" aria-label="Views">
+ <button role="tab" data-v="map" aria-selected="true">Map</button>
+ <button role="tab" data-v="assembly" aria-selected="false">Assembly</button>
+ <button role="tab" data-v="story" aria-selected="false">Story</button>
+ <button role="tab" data-v="timeline" aria-selected="false">Timeline</button>
+ <button role="tab" data-v="method" aria-selected="false">Method</button>
+ <button role="tab" data-v="sources" aria-selected="false">Sources</button>
+</div></div>
 
-<header class="band" style="padding-bottom:18px"><div class="wrap">
-<div class="crumb"><a href="#map">Home</a> › S11 research › Nvidia saga</div>
+<header class="band" style="padding-bottom:14px"><div class="wrap">
 <h1>The Huang Affair: Nvidia, Megaspeed and the chip-diversion trail</h1>
 <div class="stats" id="stats"></div>
 </div></header>
 
-<section class="band" id="map" style="padding-top:0"><div class="wrap">
+<!-- MAP -->
+<section class="view band" id="v-map" style="padding-top:0"><div class="wrap">
 <div class="app">
  <div class="stage">
   <div class="bar" role="toolbar" aria-label="Map controls">
@@ -143,7 +209,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-bet
    <button class="tb" id="fit">Fit</button><button class="tb" id="lab" aria-pressed="false">All labels</button><button class="tb" id="rst">Re-layout</button>
   </div>
   <div class="bar" id="chips" role="group" aria-label="Filter groups"></div>
-  <div class="fig" id="fig"><svg id="net" role="img" aria-label="Relationship map of actors in the Nvidia–Megaspeed affair"></svg><div class="hint">Drag to pan · wheel to zoom · click a character</div></div>
+  <div class="fig" id="fig"><svg id="net" role="img" aria-label="Relationship map of actors in the Nvidia–Megaspeed affair"></svg>
+   <div class="focusbar" id="focusbar" hidden><span id="focustxt"></span><button id="focusclr">Show everyone</button></div>
+   <div class="hint">Drag to pan · wheel to zoom · click a character</div></div>
   <div class="legend">
    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#7b868f" stroke-width="2"/></svg>Registry</span>
    <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="var(--g-sup)" stroke-width="4"/></svg>Trade (width = shipments)</span>
@@ -169,14 +237,34 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-bet
    <label for="semb">Embed</label><textarea id="semb" readonly></textarea><button class="tb" data-copy="semb" style="margin-top:6px">Copy embed code</button>
    <label>Image</label><div class="row" style="flex-wrap:wrap"><button class="tb" id="csvg">Copy SVG</button><button class="tb" id="dpng">Download PNG</button></div>
    <p class="ok" id="ok" role="status"></p>
-   <p class="small">Content CC BY-NC 4.0. Please credit "Trace Map, Nvidia saga" and keep the caveats.</p>
+   <p class="small">Content CC BY-NC 4.0. Credit "Trace Map, Nvidia saga" and keep the caveats.</p>
   </div>
  </aside>
 </div>
 </div></section>
 
-<section class="band" id="story" style="background:var(--panel)"><div class="wrap">
-<h2>The story behind the map</h2>
+<!-- ASSEMBLY -->
+<section class="view band" id="v-assembly" style="padding-top:0" hidden><div class="wrap">
+<p class="small" style="margin:0 0 12px;max-width:80ch">An AI GPU is put together in eight stages, across Japan, Korea, Taiwan and the U.S., before it ends up in a data hall like Speedmatrix's in Malaysia. Step through the build and watch each part drop into place. Each stage is paired with the layer of the news that sits at the same point in the chain.</p>
+<div class="asm">
+ <div class="bench">
+  <div class="bar" role="toolbar" aria-label="Assembly controls">
+   <button class="tb" id="aprev" aria-label="Previous stage">←</button>
+   <button class="tb go" id="aplay" aria-pressed="false">Play build</button>
+   <button class="tb" id="anext" aria-label="Next stage">→</button>
+   <button class="tb" id="aexp" aria-pressed="true">Exploded view</button>
+   <span style="margin-left:auto;display:flex;gap:4px" role="group" aria-label="Label mode"><button class="tb" id="mprod" aria-pressed="true">Product labels</button><button class="tb" id="mnews" aria-pressed="false">News labels</button></span>
+  </div>
+  <div class="isofig"><svg id="iso" viewBox="0 0 820 520" role="img" aria-label="Exploded isometric view of a GPU package being assembled"></svg><span class="lab" id="isolab"></span></div>
+  <div class="route" id="route" aria-label="Where this stage happens"></div>
+  <div class="steps" id="steps" role="list"></div>
+ </div>
+ <aside class="sheet" id="sheet" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<!-- STORY -->
+<section class="view band" id="v-story" style="padding-top:0" hidden><div class="wrap">
 <div class="reads">
 <div class="read"><b>11 days</b><span>Huang out (Nov 12) to reinstated (Nov 23)</span></div>
 <div class="read alarm"><b>7</b><span>entities added to the Entity List on Nov 23</span></div>
@@ -184,26 +272,30 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-bet
 <div class="read alarm"><b>63%</b><span>of 2,063 Speedmatrix inbound shipment records come from Aivres, a unit of Inspur</span></div>
 <div class="read"><b>$118B</b><span>Nvidia's maximum guarantee exposure (Oct 25)</span></div>
 </div>
-<div class="story">
-<p><b>The personal layer.</b> Jensen Huang co-founded Nvidia in 1993 and ran it for 33 years. He resigned on Nov. 12, 2026, after admitting an affair with Alice Huang, a former Megaspeed executive whom U.S. intelligence agencies reportedly concluded was an asset for China. The New York Times also reported a separate relationship with an Nvidia executive.<sup><a href="#s3">3</a></sup><sup><a href="#s23">23</a></sup> CFO Colette Kress took over as interim CEO and Harvey Jones became the board's first chair.<sup><a href="#s1">1</a></sup> Eleven days later, after President Trump publicly pressed the board, it reinstated Huang. It said senior U.S. officials had told it his return posed no national-security risk.<sup><a href="#s2">2</a></sup><sup><a href="#s5">5</a></sup></p>
-<p><b>The corporate layer.</b> Megaspeed started as 7Road International, the Singapore arm of a Chinese gaming group. It was renamed in 2023, moved through a BVI company, and ended up owned by Swiftdata, a 2023 Singapore registration owned by CEO Tan Yong Pong. Within days of that change, Nvidia made it a Cloud Partner.<sup><a href="#s6">6</a></sup><sup><a href="#s9">9</a></sup> In early 2024 it set up three Malaysian companies. Sayari flags all three for mass business registration.</p>
-<p><b>The hardware layer.</b> The Malaysian arm, Speedmatrix, reportedly bought at least $4.8B of Nvidia-equipped hardware.<sup><a href="#s9">9</a></sup> Sayari's import records show who shipped it. The biggest shipper is Aivres Systems, which Sayari places under Inspur, a Chinese server maker on the Entity List. Taiwan's Giga Computing, China's H3C and two smaller Chinese firms follow.</p>
-<p><b>The state layer.</b> Commerce began investigating Megaspeed in 2024, and Nvidia cut it off in June 2025.<sup><a href="#s17">17</a></sup> Singapore held Alice Huang's passport and charged an associate, Li Ming, in a related case.<sup><a href="#s7">7</a></sup><sup><a href="#s8">8</a></sup> On the day Huang was reinstated, Commerce put six Megaspeed companies and an Alibaba unit on the Entity List.<sup><a href="#s10">10</a></sup> Huang faces House committees on Dec. 1 and the Senate Banking Committee on Dec. 3.<sup><a href="#s14">14</a></sup></p>
-<p><b>The money layer.</b> Nvidia had backstopped about $118B of customer projects, most of it for an OpenAI campus in Ohio. It had also committed about $32B to neoclouds. Some of those deals were led by Huang's son-in-law, and Kress reportedly pushed back on several.<sup><a href="#s11">11</a></sup><sup><a href="#s12">12</a></sup><sup><a href="#s21">21</a></sup></p>
+<h2>Five layers of the story</h2>
+<div class="layers" id="layers"></div>
+</div></section>
+
+<!-- TIMELINE -->
+<section class="view band" id="v-timeline" style="padding-top:0" hidden><div class="wrap">
+<h2>Timeline</h2><p class="small" style="margin:0 0 16px">Click a name to see that actor on the map.</p><ol class="tl" id="tl"></ol>
+</div></section>
+
+<!-- METHOD -->
+<section class="view band" id="v-method" style="padding-top:0" hidden><div class="wrap">
+<h2>Method and caveats</h2>
+<div class="caveat"><p>Most of the claims here are still allegations. Beijing calls the claim that Alice Huang is a spy "groundless speculation". Megaspeed denies wrongdoing and says she left in August 2025. Nvidia says it found no evidence of chip smuggling. Malaysia says there is no sign the chips were re-exported. No one on this map has been convicted of anything connected to this affair.</p></div>
+<div style="max-width:82ch">
+<p>Corporate links, directors, shareholders, risk flags and trade counts come from Sayari's graph (search, beneficial ownership, traversal, upstream supply chain, trade facets and watchlist), pulled Nov 30, 2026. Events come from reporting gathered with Tavily. Shipment figures count records, not dollars or chips. Edges built only on name matches are labelled as such.</p>
+<p>The Assembly view describes how Nvidia's data-center GPUs are generally built, using Nvidia's statements and industry supply-chain reporting. It does not claim that any particular chip in Speedmatrix went through a particular factory. Supplier shares are reported figures, not confirmed contracts.</p>
+<p>Profile cards use illustrations, not photographs. Residential addresses and ID numbers in the source records are left out on purpose.</p>
 </div>
 </div></section>
 
-<section class="band" id="timeline"><div class="wrap"><h2>Timeline</h2><ol class="tl" id="tl"></ol></div></section>
+<!-- SOURCES -->
+<section class="view band" id="v-sources" style="padding-top:0" hidden><div class="wrap"><h2>Sources</h2><ol class="src" id="srcs"></ol></div></section>
 
-<section class="band" id="method" style="background:var(--panel)"><div class="wrap">
-<h2>Method and caveats</h2>
-<div class="caveat"><p>Most of the claims here are still allegations. Beijing calls the claim that Alice Huang is a spy "groundless speculation". Megaspeed denies wrongdoing and says she left in August 2025. Nvidia says it found no evidence of chip smuggling. Malaysia says there is no sign the chips were re-exported. No one on this map has been convicted of anything connected to this affair.</p></div>
-<p class="small" style="max-width:82ch;margin-top:14px">Corporate links, directors, shareholders, risk flags and trade counts come from Sayari's graph (search, beneficial ownership, traversal, upstream supply chain, trade facets and watchlist), pulled Nov 30, 2026. Events come from reporting gathered with Tavily. Shipment figures count records, not dollars or chips. Edges built only on name matches are labelled as such. Residential addresses and ID numbers in the source records are left out on purpose.</p>
-</div></section>
-
-<section class="band" id="sources"><div class="wrap"><h2>Sources</h2><ol class="src" id="srcs"></ol></div></section>
-
-<footer class="band"><div class="wrap"><span>Trace Map · Nvidia saga connection map · compiled Nov 30, 2026 with Sayari and Tavily.</span><span>This map is an interpretation of public records and reporting, not a finding of fact. Content <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; code MIT.</span></div></footer>
+<footer class="band"><div class="wrap"><span>Trace Map · Nvidia saga connection map · compiled Nov 30, 2026 with Sayari and Tavily.</span><span>An interpretation of public records and reporting, not a finding of fact. Content <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>; code MIT.</span></div></footer>
 
 <script>
 {
@@ -211,16 +303,29 @@ const CANONICAL_URL='https://claude.ai/artifact/Gn6i87q5ZuonovirnZ9mVa'; // chan
 const SY='https://graph.sayari.com/resource/entity/';
 const G={nv:['NVIDIA corporate','--g-nv'],lead:['NVIDIA people','--g-lead'],ms:['Megaspeed network','--g-ms'],sup:['Hardware suppliers','--g-sup'],cn:['China-side & end users','--g-cn'],gov:['Governments & Congress','--g-gov'],fin:['Deals & partners','--g-fin']};
 /*DATA*/
+S.push(['SemiconductorX: NVIDIA supply chain spotlight (wafers, CoWoS, HBM)','https://semiconductorx.com/spotlight-nvidia.html'],
+['SuppliersMap: Who makes Nvidia chips?','https://www.suppliersmap.com/nvidia/ai-chip-suppliers'],
+['XenoSpectrum: Nvidia’s Kinsus, SPIL and Samsung Electro-Mechanics deals','https://xenospectrum.com/en/nvidia-substrate-packaging-capacity'],
+['Data Phoenix: Kinsus deal targets 3.5x capacity','https://dataphoenix.info/news/nvidia-kinsus-substrate-capacity-update'],
+['VRLA Tech: Vera Rubin architecture explained','https://vrlatech.com/nvidia-vera-rubin-architecture-explained'],
+['AlphaOS: What companies are in NVIDIA’s supply chain?','https://alphaos.finance/answers/what-companies-are-in-nvidia-s-supply-chain']);
+const SX=S.length-6; // index of first supply-chain source
 const TAGS={NVDA:['Under investigation'],BOARD:['Investigating'],NVBVI:['Offshore'],NVCYM:['Offshore'],NVINTL:['Offshore'],NVMUS:['Offshore'],NVHK:['Offshore'],
 JH:['Reinstated','Under investigation'],CK:['Interim role'],AH:['Alleged','Barred (SG)'],HLBVI:['Offshore','Not in Sayari'],MSI:['Entity List','Under investigation','Denies wrongdoing'],
 SWD:['Entity List'],SPM:['Entity List','Shell signals'],MSF:['Entity List','Shell signals'],MSMY:['Shell signals','BIS-flagged'],MSID:['Entity List'],MSTH:['Entity List'],
 DIR:['Name match only'],NBSOE:['SOE-owned (flag)'],KW:['Detained (CN)'],LM:['Charged (SG)'],LYL:['Shell signals'],AIV:['BIS-flagged owner'],INSE:['BIS-flagged'],
 H3C:['BIS-flagged owner'],SMCI:['Denies wrongdoing'],APEX:['Entity List'],ALI:['Alleged'],PRC:['Denies']};
 const INI={NVDA:'NV',BOARD:'BD',NVBVI:'BVI',NVCYM:'KY',NVINTL:'NI',NVMUS:'MU',NVHK:'HK',NVSH:'SH',HLBVI:'HL',MSI:'MS',SWD:'SD',SPM:'SM',MSF:'MF',MSMY:'MY',MSID:'ID',MSTH:'TH',MSAU:'AU','7RHK':'7H','7RCN':'7R',DIR:'DR',NBSOE:'NB',LYL:'LY',AIV:'AV',INSE:'IE',INSG:'IG',GIGA:'GC',H3C:'H3',XYC:'XY',WHG:'WH',SMCI:'SMC',ALI:'AL',APEX:'AX',PRC:'CN',TRUMP:'DT',BIS:'BIS',DOJ:'DOJ',HOUSE:'HC',SENB:'SB',DEMS:'DM',SG:'SG',MY:'MY',OAI:'OA',NEO:'NC',WLRK:'WL',KIN:'KS',SEMCO:'SE'};
+const CC={NVDA:'US',BOARD:'US',NVBVI:'VG',NVCYM:'KY',NVINTL:'US',NVMUS:'MU',NVHK:'HK',NVSH:'CN',HLBVI:'VG',MSI:'SG',SWD:'SG',SPM:'MY',MSF:'MY',MSMY:'MY',MSID:'ID',MSTH:'TH',MSAU:'AU','7RHK':'HK','7RCN':'CN',NBSOE:'CN',LYL:'SG',AIV:'US',INSE:'CN',INSG:'CN',GIGA:'TW',H3C:'CN',XYC:'CN',WHG:'CN',SMCI:'US',ALI:'CN',APEX:'SG',PRC:'CN',BIS:'US',DOJ:'US',HOUSE:'US',SENB:'US',DEMS:'US',SG:'SG',MY:'MY',OAI:'US',NEO:'US',WLRK:'US',KIN:'TW',SEMCO:'KR'};
+const PEOPLE=new Set(['JH','CK','HJ','KP','NC','TT','AH','TYP','KW','LM','TRUMP','DIR']);
+const GOVT=new Set(['BIS','DOJ','HOUSE','SENB','DEMS','SG','MY','PRC','BOARD']);
 const W8={AIV:1294,GIGA:181,XYC:110,H3C:80,WHG:45};
-N.forEach(n=>{n.tags=TAGS[n.id]||[];if(n.el&&!n.tags.includes('Entity List'))n.tags.unshift('Entity List');n.ini=INI[n.id]||n.label.replace(/\(.*?\)/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()});
+N.forEach(n=>{n.tags=TAGS[n.id]||[];if(n.el&&!n.tags.includes('Entity List'))n.tags.unshift('Entity List');n.ini=INI[n.id]||n.label.replace(/\(.*?\)/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();n.kind=PEOPLE.has(n.id)?'person':GOVT.has(n.id)?'gov':'org';n.cc=CC[n.id]||''});
+const byId0=Object.fromEntries(N.map(n=>[n.id,n]));
+byId0.KIN.d='Taiwanese ABF substrate maker. On Nov 17 it agreed to expand Nvidia-dedicated substrate capacity more than 3.5 times at its Youth campus in Taoyuan, with production from the second half of 2027.';byId0.KIN.s=[15,SX+2,SX+3];
+byId0.SEMCO.d='Korean substrate maker with dedicated Nvidia lines in Sejong and Busan. Its supply agreement was amended on Nov 17 to raise output at existing plants.';byId0.SEMCO.s=[15,SX+2,SX+3];
 E.forEach(e=>{if(e.t==='t'&&e.b==='SPM')e.w=W8[e.a]||50});
-const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const byId=byId0;
 N.forEach(n=>{n.deg=0;n.adj=[]});
 E.forEach(e=>{const A=byId[e.a],B=byId[e.b];A.deg++;B.deg++;A.adj.push([e,B,'out']);B.adj.push([e,A,'in']);});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -229,63 +334,107 @@ const col=g=>css(G[g][1]);
 const EVN={r:'Registry',t:'Trade',p:'Reported',o:'Official'};
 const hot=t=>t==='Entity List'||/Charged|Detained/.test(t);
 const pills=n=>n.tags.map(t=>`<span class="pill ${hot(t)?'hot':/investigation|BIS|Alleged|Shell/.test(t)?'warn':''}">${esc(t)}</span>`).join('');
-document.getElementById('stats').innerHTML=`<span><b>${N.length}</b> characters</span><span><b>${E.length}</b> relationships</span><span class="el"><b>${N.filter(n=>n.el).length}</b> on the Entity List</span><span><b>${S.length}</b> cited sources</span><span>Updated Nov 30, 2026</span>`;
+document.getElementById('stats').innerHTML=`<span><b>${N.length}</b> characters</span><span><b>${E.length}</b> relationships</span><span class="el"><b>${N.filter(n=>n.el).length}</b> on the Entity List</span><span><b>8</b> assembly stages</span><span><b>${S.length}</b> cited sources</span><span>Updated Nov 30, 2026</span>`;
 
-// ---------- layout
+// ================= VIEWS =================
+const vbtn=[...document.querySelectorAll('.views [data-v]')];
+let curView='map';
+function view(v,push=true){if(!document.getElementById('v-'+v))v='map';curView=v;vbtn.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ if(v==='map')requestAnimationFrame(()=>{if(!fitted){fit(null,true);fitted=true}});if(v==='assembly')drawIso();
+ if(push){try{history.replaceState(null,'','#'+(v==='map'&&sel?'map-'+sel.id:v))}catch(e){}}window.scrollTo({top:0})}
+vbtn.forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
+
+// ================= MAP =================
 const W=1150,H=820;
 const anc={lead:[.2,.15],nv:[.12,.52],fin:[.2,.88],gov:[.52,.1],ms:[.47,.56],sup:[.9,.84],cn:[.86,.28]};
-function layout(){
- N.forEach((n,i)=>{const a=anc[n.g];n.x=a[0]*W+Math.cos(i*2.4)*80;n.y=a[1]*H+Math.sin(i*2.4)*80;n.vx=n.vy=0;n.r=14+Math.min(n.deg,12)*1.2});
- const tick=al=>{
-  for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j];let dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy||1;if(d2>250000)continue;const f=6500*al/d2,d=Math.sqrt(d2);dx/=d;dy/=d;p.vx-=dx*f;p.vy-=dy*f;q.vx+=dx*f;q.vy+=dy*f}
-  E.forEach(e=>{const p=byId[e.a],q=byId[e.b];const dx=q.x-p.x,dy=q.y-p.y,d=Math.sqrt(dx*dx+dy*dy)||1,k=(d-110)*.022*al;p.vx+=dx/d*k;p.vy+=dy/d*k;q.vx-=dx/d*k;q.vy-=dy/d*k});
-  N.forEach(n=>{const a=anc[n.g];n.vx+=(a[0]*W-n.x)*.02*al;n.vy+=(a[1]*H-n.y)*.02*al;n.x+=n.vx;n.y+=n.vy;n.vx*=.6;n.vy*=.6});
- };
- for(let k=0;k<420;k++)tick(1-k/460);
+function tick(al){
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j];let dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy||1;if(d2>250000)continue;const f=6500*al/d2,d=Math.sqrt(d2);dx/=d;dy/=d;p.vx-=dx*f;p.vy-=dy*f;q.vx+=dx*f;q.vy+=dy*f}
+ E.forEach(e=>{const p=byId[e.a],q=byId[e.b];const dx=q.x-p.x,dy=q.y-p.y,d=Math.sqrt(dx*dx+dy*dy)||1,k=(d-110)*.022*al;p.vx+=dx/d*k;p.vy+=dy/d*k;q.vx-=dx/d*k;q.vy-=dy/d*k});
+ N.forEach(n=>{const a=anc[n.g];n.vx+=(a[0]*W-n.x)*.02*al;n.vy+=(a[1]*H-n.y)*.02*al;if(n.fx!=null){n.x=n.fx;n.y=n.fy;n.vx=n.vy=0}else{n.x+=n.vx;n.y+=n.vy}n.vx*=.6;n.vy*=.6});
 }
+function seed(){N.forEach((n,i)=>{const a=anc[n.g];n.x=a[0]*W+Math.cos(i*2.4)*80;n.y=a[1]*H+Math.sin(i*2.4)*80;n.vx=n.vy=0;n.r=14+Math.min(n.deg,12)*1.2})}
+function layout(){seed();for(let k=0;k<420;k++)tick(1-k/460)}
 layout();
-
-// ---------- view
 const svg=document.getElementById('net'),fig=document.getElementById('fig');
 const on=Object.fromEntries(Object.keys(G).map(g=>[g,true]));
-let sel=null,allLab=false,V={x:0,y:0,w:W,h:H};
-const setVB=()=>svg.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.h}`);
-function fit(){const vs=N.filter(n=>on[n.g]);if(!vs.length)return;let x0=Math.min(...vs.map(n=>n.x-n.r)),x1=Math.max(...vs.map(n=>n.x+n.r)),y0=Math.min(...vs.map(n=>n.y-n.r)),y1=Math.max(...vs.map(n=>n.y+n.r+22));
- const pad=40,bw=x1-x0+pad*2,bh=y1-y0+pad*2,ar=fig.clientWidth/Math.max(fig.clientHeight,1);let w=bw,h=bh;if(w/h<ar)w=h*ar;else h=w/ar;V={x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h};setVB()}
-function zoom(f,cx,cy){const nw=Math.min(Math.max(V.w*f,W*.25),W*3);const k=nw/V.w;cx??=V.x+V.w/2;cy??=V.y+V.h/2;V={x:cx-(cx-V.x)*k,y:cy-(cy-V.y)*k,w:V.w*k,h:V.h*k};setVB()}
-function draw(){
- const vis=n=>on[n.g];
- const nb=sel?new Set([sel.id,...sel.adj.map(x=>x[1].id)]):null;
+let sel=null,hl=null,hov=null,allLab=false,V={x:0,y:0,w:W,h:H},fitted=false,dirty=true;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const setVB=()=>svg.setAttribute('viewBox',`${V.x.toFixed(2)} ${V.y.toFixed(2)} ${V.w.toFixed(2)} ${V.h.toFixed(2)}`);
+// --- smooth camera
+let camRaf=null;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function animateTo(T,ms=520){cancelAnimationFrame(camRaf);if(RM||!fig.clientWidth){V=T;setVB();return}const F={...V},t0=performance.now();
+ const stepCam=now=>{const k=Math.min(1,(now-t0)/ms),e=ease(k);V={x:F.x+(T.x-F.x)*e,y:F.y+(T.y-F.y)*e,w:F.w+(T.w-F.w)*e,h:F.h+(T.h-F.h)*e};setVB();if(k<1)camRaf=requestAnimationFrame(stepCam)};camRaf=requestAnimationFrame(stepCam)}
+function fitBox(ids){const vs=N.filter(n=>on[n.g]&&(!ids||ids.has(n.id)));if(!vs.length||!fig.clientWidth)return null;let x0=Math.min(...vs.map(n=>n.x-n.r)),x1=Math.max(...vs.map(n=>n.x+n.r)),y0=Math.min(...vs.map(n=>n.y-n.r)),y1=Math.max(...vs.map(n=>n.y+n.r+22));
+ const pad=ids?90:40,bw=x1-x0+pad*2,bh=y1-y0+pad*2,ar=fig.clientWidth/Math.max(fig.clientHeight,1);let w=bw,h=bh;if(w/h<ar)w=h*ar;else h=w/ar;return{x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}}
+function fit(ids,instant){const b=fitBox(ids);if(!b)return;if(instant){cancelAnimationFrame(camRaf);V=b;setVB()}else animateTo(b)}
+function zoomTarget(f,cx,cy){const nw=Math.min(Math.max(V.w*f,W*.2),W*3);const k=nw/V.w;cx??=V.x+V.w/2;cy??=V.y+V.h/2;return{x:cx-(cx-V.x)*k,y:cy-(cy-V.y)*k,w:V.w*k,h:V.h*k}}
+function zoom(f,cx,cy,smooth){const T=zoomTarget(f,cx,cy);if(smooth)animateTo(T,320);else{cancelAnimationFrame(camRaf);V=T;setVB()}}
+// --- live simulation
+let alpha=0,simRaf=null;
+function heat(a){if(RM){for(let k=0;k<120;k++)tick(a*(1-k/120));pos();return}alpha=Math.max(alpha,a);if(!simRaf)simRaf=requestAnimationFrame(loop)}
+function loop(){tick(alpha);alpha*=.965;pos();simRaf=alpha>.004||drag?requestAnimationFrame(loop):null}
+// --- persistent DOM
+const NS='http://www.w3.org/2000/svg';
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e};
+let VE=[],VN=[];
+function build(){
  const red=css('--red'),grey='#7b868f',pur=col('sup'),card=css('--card'),ink=css('--ink'),cv=css('--canvas');
- const defs=`<defs>${[['g',grey],['p',pur],['r',red]].map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}</defs>`;
- const ls=E.filter(e=>vis(byId[e.a])&&vis(byId[e.b])).map(e=>{const p=byId[e.a],q=byId[e.b];
-  const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
-  const x1=p.x+ux*(p.r+2),y1=p.y+uy*(p.r+2),x2=q.x-ux*(q.r+(q.el?8:3)),y2=q.y-uy*(q.r+(q.el?8:3));
-  const hi=sel&&(e.a===sel.id||e.b===sel.id),dim=sel&&!hi;
-  const isRed=e.t==='o'&&/Entity List|charged|investigation/i.test(e.l);
-  const c=e.t==='t'?pur:isRed?red:grey,m=e.t==='t'?'p':isRed?'r':'g';
-  const sw=e.t==='t'?1.5+Math.sqrt(e.w||20)/6:isRed?2.2:1.5;
-  const lab=(hi||allLab)&&!dim?`<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" font-size="12" text-anchor="middle" fill="${ink}" stroke="${cv}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(e.l)}</text>`:'';
-  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${hi?sw+1:sw}"${e.t==='p'?' stroke-dasharray="6 5"':''} marker-end="url(#ah-${m})" opacity="${dim?.1:.9}"/>${lab}`}).join('');
- const ns=N.filter(vis).map(n=>{const dim=nb&&!nb.has(n.id),s=sel&&sel.id===n.id;
-  return `<g class="n" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}" opacity="${dim?.18:1}" style="cursor:pointer">
-  ${n.el?`<circle cx="${n.x}" cy="${n.y}" r="${n.r+5.5}" fill="none" stroke="${red}" stroke-width="3"/>`:''}
-  <circle cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${col(n.g)}" stroke="${s?ink:card}" stroke-width="${s?3.5:2}"/>
-  <text x="${n.x}" y="${n.y+4.5}" font-size="${n.ini.length>2?11:13}" font-weight="700" text-anchor="middle" fill="#fff">${esc(n.ini)}</text>
-  <text x="${n.x}" y="${n.y+n.r+(n.el?22:17)}" font-size="${n.deg>=5?14:12.5}" font-weight="${n.deg>=5?600:500}" text-anchor="middle" fill="${ink}" stroke="${cv}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(n.label.length>32?n.label.slice(0,30)+'…':n.label)}</text></g>`}).join('');
- svg.innerHTML=defs+ls+ns;
+ svg.innerHTML=`<defs>${[['g',grey],['p',pur],['r',red]].map(([k,c])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${c}"/></marker>`).join('')}<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+ const gE=mk('g',{},svg),gL=mk('g',{},svg),gN=mk('g',{},svg);
+ VE=E.filter(e=>on[byId[e.a].g]&&on[byId[e.b].g]);VN=N.filter(n=>on[n.g]);
+ VE.forEach(e=>{const isRed=e.t==='o'&&/Entity List|charged|investigation/i.test(e.l);
+  e.c=e.t==='t'?pur:isRed?red:grey;e.sw=e.t==='t'?1.5+Math.sqrt(e.w||20)/6:isRed?2.2:1.5;
+  e.ln=mk('line',{class:'e',stroke:e.c,'stroke-width':e.sw,'marker-end':`url(#ah-${e.t==='t'?'p':isRed?'r':'g'})`,'stroke-linecap':'round',...(e.t==='p'?{'stroke-dasharray':'6 5'}:{})},gE);
+  e.tx=mk('text',{class:'el','font-size':12,'text-anchor':'middle',fill:ink,stroke:cv,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'},gL);e.tx.textContent=e.l});
+ VN.forEach(n=>{const g=mk('g',{class:'n','data-id':n.id,tabindex:0,role:'button','aria-label':n.label},gN);
+  mk('circle',{class:'halo',r:n.r+12,fill:col(n.g),filter:'url(#glow)'},g);
+  const core=mk('g',{class:'core'},g);
+  if(n.el)mk('circle',{r:n.r+5.5,fill:'none',stroke:red,'stroke-width':3},core);
+  n.dot=mk('circle',{r:n.r,fill:col(n.g),stroke:card,'stroke-width':2},core);
+  const i=mk('text',{y:4.5,'font-size':n.ini.length>2?11:13,'font-weight':700,'text-anchor':'middle',fill:'#fff'},core);i.textContent=n.ini;
+  const l=mk('text',{class:'nl',y:n.r+(n.el?22:17),'font-size':n.deg>=5?14:12.5,'font-weight':n.deg>=5?600:500,'text-anchor':'middle',fill:ink,stroke:cv,'stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'},g);
+  l.textContent=n.label.length>32?n.label.slice(0,30)+'…':n.label;n.gEl=g});
+ dirty=false;pos();
 }
-// ---------- panels
+function pos(){
+ VE.forEach(e=>{const p=byId[e.a],q=byId[e.b];const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+  const x1=p.x+ux*(p.r+2),y1=p.y+uy*(p.r+2),x2=q.x-ux*(q.r+(q.el?8:3)),y2=q.y-uy*(q.r+(q.el?8:3));
+  e.ln.setAttribute('x1',x1.toFixed(1));e.ln.setAttribute('y1',y1.toFixed(1));e.ln.setAttribute('x2',x2.toFixed(1));e.ln.setAttribute('y2',y2.toFixed(1));
+  e.tx.setAttribute('x',((x1+x2)/2).toFixed(1));e.tx.setAttribute('y',((y1+y2)/2-5).toFixed(1))});
+ VN.forEach(n=>n.gEl.setAttribute('transform',`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`));
+}
+function style(){
+ const foc=sel||(hov&&!hl?hov:null);const ink=css('--ink'),card=css('--card');
+ const nb=foc?new Set([foc.id,...foc.adj.map(x=>x[1].id)]):hl;
+ VE.forEach(e=>{const hi=foc?(e.a===foc.id||e.b===foc.id):hl?(hl.has(e.a)&&hl.has(e.b)):false,dim=(foc||hl)&&!hi;
+  e.ln.style.opacity=dim?(sel||hl?.08:.25):.9;e.ln.style.strokeWidth=hi?e.sw+1.2:e.sw;e.tx.style.opacity=((hi&&(sel||hov))||allLab)&&!dim?1:0});
+ VN.forEach(n=>{const dim=nb&&!nb.has(n.id),s=(sel&&sel.id===n.id)||(hov&&hov.id===n.id&&!sel);
+  n.gEl.style.opacity=dim?(sel||hl?.14:.4):1;n.gEl.classList.toggle('sel',!!s);n.dot.setAttribute('stroke',sel&&sel.id===n.id?ink:card);n.dot.setAttribute('stroke-width',sel&&sel.id===n.id?3.5:2)});
+}
+function draw(){if(dirty)build();style()}
+// portrait illustration (not a likeness)
+function portrait(n){const c=col(n.g),bg=css('--panel');
+ const person=`<rect width="96" height="112" fill="${bg}"/><circle cx="48" cy="44" r="21" fill="${c}"/><path d="M10 112c2-26 18-38 38-38s36 12 38 38z" fill="${c}"/><circle cx="48" cy="44" r="21" fill="#fff" opacity=".12"/>`;
+ const group=`<rect width="96" height="112" fill="${bg}"/><circle cx="30" cy="50" r="13" fill="${c}" opacity=".7"/><circle cx="66" cy="50" r="13" fill="${c}" opacity=".7"/><circle cx="48" cy="44" r="16" fill="${c}"/><path d="M14 112c2-22 16-32 34-32s32 10 34 32z" fill="${c}"/>`;
+ const gov=`<rect width="96" height="112" fill="${bg}"/><path d="M14 40L48 20L82 40z" fill="${c}"/><rect x="16" y="42" width="64" height="5" fill="${c}"/>${[22,36,50,64].map(x=>`<rect x="${x}" y="50" width="8" height="34" fill="${c}"/>`).join('')}<rect x="12" y="86" width="72" height="8" fill="${c}"/>`;
+ const org=`<rect width="96" height="112" fill="${bg}"/><rect x="20" y="28" width="38" height="66" fill="${c}"/><rect x="58" y="48" width="20" height="46" fill="${c}" opacity=".75"/>${[36,50,64,78].map(y=>[26,38,48].map(x=>`<rect x="${x}" y="${y}" width="6" height="7" fill="#fff" opacity=".45"/>`).join('')).join('')}`;
+ const art=n.id==='DIR'?group:n.kind==='person'?person:n.kind==='gov'?gov:org;
+ return `<div class="port"><svg viewBox="0 0 96 112" aria-hidden="true">${art}</svg>${n.cc?`<span class="cc">${n.cc}</span>`:''}</div>`}
 const tabs=[...document.querySelectorAll('.tab')];
-function tab(id){tabs.forEach(t=>{const on=t.id===id;t.setAttribute('aria-selected',on);document.getElementById(t.getAttribute('aria-controls')).hidden=!on})}
+function tab(id){tabs.forEach(t=>{const o=t.id===id;t.setAttribute('aria-selected',o);document.getElementById(t.getAttribute('aria-controls')).hidden=!o})}
 tabs.forEach(t=>t.addEventListener('click',()=>tab(t.id)));
+const stageOf=id=>STAGES.findIndex(s=>s.news.ids.includes(id));
 function details(n){
  const el=document.getElementById('p-det');
- if(!n){el.innerHTML=`<h3>Start here</h3><p class="small">Each circle is a character, and each arrow is a relationship. The arrow's style tells you the evidence behind it. Red rings mark companies on the U.S. Entity List.</p><p>Suggested entry points:</p><ul>${['SPM','AH','AIV','JH','MSI'].map(i=>`<li><button class="lnk" data-go="${i}">${esc(byId[i].label)}</button></li>`).join('')}</ul><p class="small">The Characters and Relationships tabs list everything on the map.</p>`;return}
- const ss=n.s.map(i=>`<li><a href="${S[i][1]}" target="_blank" rel="noopener">${esc(S[i][0])}</a></li>`).join('');
- el.innerHTML=`<div style="display:flex;gap:12px;align-items:center"><span class="ini${n.el?' el':''}" style="background:${col(n.g)};width:48px;height:48px;font-size:15px">${esc(n.ini)}</span><div><h3 style="font-size:21px">${esc(n.label)}</h3><span class="small">${esc(G[n.g][0])}</span></div></div>
- <div class="pills" style="margin-top:10px">${pills(n)}</div><p>${esc(n.d)}</p>
+ if(!n){el.innerHTML=`<h3>Start here</h3><p class="small">Each circle is a character, and each arrow is a relationship. The arrow's style tells you the evidence behind it. Red rings mark companies on the U.S. Entity List.</p><p>Suggested entry points:</p><ul>${['SPM','AH','AIV','JH','MSI'].map(i=>`<li><button class="lnk" data-go="${i}">${esc(byId[i].label)}</button></li>`).join('')}</ul><p class="small">Want to see where these actors sit in the chip supply chain? Open the <button class="lnk" data-view="assembly">Assembly</button> view.</p>`;return}
+ const ss=n.s.map(i=>S[i]?`<li><a href="${S[i][1]}" target="_blank" rel="noopener">${esc(S[i][0])}</a></li>`:'').join('');
+ const st=stageOf(n.id);
+ el.innerHTML=`<div class="prof">${portrait(n)}<div><h3>${esc(n.label)}</h3><span class="small">${esc(G[n.g][0])} · ${n.kind==='person'?'Person':n.kind==='gov'?'Public body':'Organisation'}</span><div class="pills">${pills(n)}</div></div></div>
+ <p class="small" style="margin:4px 0 0">Illustration, not a photo.</p>
+ <p>${esc(n.d)}</p>
  ${n.sy?`<p><a href="${SY+n.sy}" target="_blank" rel="noopener">Open Sayari record ↗</a></p>`:'<p class="small">No Sayari record used; this actor comes from reporting only.</p>'}
+ ${st>=0?`<p><button class="tb" data-stage="${st}">Where they sit in the chip build: stage ${st+1} · ${esc(STAGES[st].name)} →</button></p>`:''}
  <h3 style="margin-top:14px">Relationships (${n.adj.length})</h3><ul>${n.adj.map(([e,o,dir])=>`<li><span class="ev ${e.t}">${EVN[e.t]}</span>${dir==='out'?'→':'←'} <button class="lnk" data-go="${o.id}">${esc(o.label)}</button> <span class="small">: ${esc(e.l)}</span></li>`).join('')}</ul>
  ${ss?`<h3 style="margin-top:14px">Sources</h3><ul>${ss}</ul>`:''}`;
 }
@@ -297,36 +446,47 @@ function relations(){document.getElementById('evf').innerHTML=Object.entries(EVN
  document.getElementById('rels').innerHTML=E.filter(e=>evOn[e.t]).map(e=>`<button class="rel" data-go="${e.a}"><span class="ev ${e.t}">${EVN[e.t]}</span><b>${esc(byId[e.a].label)}</b> → <b>${esc(byId[e.b].label)}</b> <em>: ${esc(e.l)}</em></button>`).join('')}
 document.getElementById('evf').addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(b){evOn[b.dataset.ev]=!evOn[b.dataset.ev];relations()}});
 document.getElementById('cq').addEventListener('input',e=>characters(e.target.value));
-function chips(){document.getElementById('chips').innerHTML=Object.entries(G).map(([k,v])=>`<button class="chip" data-g="${k}" aria-pressed="${on[k]}"><i style="background:${col(k)}"></i>${v[0]}</button>`).join('')}
-document.getElementById('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;on[b.dataset.g]=!on[b.dataset.g];if(sel&&!on[sel.g]){sel=null;details(null)}chips();draw()});
-function pick(id,fromList){sel=id?byId[id]:null;if(sel&&!on[sel.g]){on[sel.g]=true;chips()}draw();details(sel);if(sel)tab('t-det');
- if(sel&&fromList){const cx=V.x+V.w/2,cy=V.y+V.h/2;V.x+=sel.x-cx;V.y+=sel.y-cy;setVB()}
- try{history.replaceState(null,'',sel?'#'+sel.id:location.pathname)}catch(e){}}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){pick(b.dataset.go,true);if(window.innerWidth<900)fig.scrollIntoView({behavior:'smooth',block:'center'})}});
-// ---------- pointer: drag node / pan / wheel zoom
+function chips(){dirty=true;document.getElementById('chips').innerHTML=Object.entries(G).map(([k,v])=>`<button class="chip" data-g="${k}" aria-pressed="${on[k]}"><i style="background:${col(k)}"></i>${v[0]}</button>`).join('')}
+document.getElementById('chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(!b)return;on[b.dataset.g]=!on[b.dataset.g];if(sel&&!on[sel.g]){sel=null;details(null)}chips();draw();heat(.25)});
+function pick(id,center){hl=null;hov=null;document.getElementById('focusbar').hidden=true;sel=id?byId[id]:null;if(sel&&!on[sel.g]){on[sel.g]=true;chips()}draw();details(sel);if(sel)tab('t-det');
+ if(sel&&center){const w=Math.min(V.w,W*.75),h=w*V.h/V.w;animateTo({x:sel.x-w/2,y:sel.y-h/2,w,h})}
+ try{history.replaceState(null,'','#'+(sel?'map-'+sel.id:'map'))}catch(e){}}
+function focusSet(ids,title){sel=null;hov=null;hl=new Set(ids);ids.forEach(i=>{if(!on[byId[i].g])on[byId[i].g]=true});chips();view('map');draw();requestAnimationFrame(()=>{if(!fitted){fit(null,true);fitted=true}fit(hl)});details(null);
+ document.getElementById('focustxt').textContent='Showing: '+title;document.getElementById('focusbar').hidden=false}
+document.getElementById('focusclr').onclick=()=>{hl=null;document.getElementById('focusbar').hidden=true;draw();fit()};
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-go]');if(b){if(curView!=='map')view('map');requestAnimationFrame(()=>{if(!fitted){fit(null,true);fitted=true}pick(b.dataset.go,true)});if(window.innerWidth<900)fig.scrollIntoView({behavior:'smooth',block:'center'});return}
+ const s=ev.target.closest('[data-stage]');if(s){view('assembly');go(+s.dataset.stage);return}
+ const v=ev.target.closest('[data-view]');if(v){view(v.dataset.view);return}
+ const f=ev.target.closest('[data-focus]');if(f){const L=FOCUS[f.dataset.focus];focusSet(L[1],L[0])}});
+// pointer
 const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect(),k=Math.max(V.w/r.width,V.h/r.height),ox=(r.width*k-V.w)/2,oy=(r.height*k-V.h)/2;return{x:V.x-ox+(cx-r.left)*k,y:V.y-oy+(cy-r.top)*k,k}};
-let drag=null,pan=null,moved=false,st=[0,0];const pts=new Map();
-svg.addEventListener('pointerdown',ev=>{pts.set(ev.pointerId,[ev.clientX,ev.clientY]);svg.setPointerCapture(ev.pointerId);moved=false;st=[ev.clientX,ev.clientY];const g=ev.target.closest('.n');
+let drag=null,pan=null,moved=false,st=[0,0],panRaf=null;const pts=new Map();
+svg.addEventListener('pointerdown',ev=>{pts.set(ev.pointerId,[ev.clientX,ev.clientY]);svg.setPointerCapture(ev.pointerId);moved=false;st=[ev.clientX,ev.clientY];cancelAnimationFrame(camRaf);const g=ev.target.closest('.n');
  if(g)drag=byId[g.dataset.id];else{pan={cx:ev.clientX,cy:ev.clientY,vx:V.x,vy:V.y};svg.classList.add('panning')}});
-svg.addEventListener('pointermove',ev=>{if(!pts.has(ev.pointerId))return;const prev=pts.get(ev.pointerId);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
- if(pts.size===2){const [a,b]=[...pts.values()];const d1=Math.hypot(a[0]-b[0],a[1]-b[1]);const other=[...pts.entries()].find(([k])=>k!==ev.pointerId)[1];const d0=Math.hypot(prev[0]-other[0],prev[1]-other[1]);if(d0>0){const m=toSvg((a[0]+b[0])/2,(a[1]+b[1])/2);zoom(d0/d1,m.x,m.y)}moved=true;pan=null;drag=null;return}
+svg.addEventListener('pointermove',ev=>{
+ if(!pts.has(ev.pointerId)){if(ev.pointerType==='mouse'&&!sel){const g=ev.target.closest('.n'),h2=g?byId[g.dataset.id]:null;if(h2!==hov){hov=h2;style()}}return}
+ const prev=pts.get(ev.pointerId);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
+ if(pts.size===2){const [a,b]=[...pts.values()];const other=[...pts.entries()].find(([k])=>k!==ev.pointerId)[1];const d1=Math.hypot(a[0]-b[0],a[1]-b[1]),d0=Math.hypot(prev[0]-other[0],prev[1]-other[1]);if(d0>0&&d1>0){const m=toSvg((a[0]+b[0])/2,(a[1]+b[1])/2);zoom(d0/d1,m.x,m.y)}moved=true;pan=null;if(drag){drag.fx=drag.fy=null;drag=null}return}
  if(Math.hypot(ev.clientX-st[0],ev.clientY-st[1])>4)moved=true;if(!moved)return;
- if(drag){const p=toSvg(ev.clientX,ev.clientY);drag.x=p.x;drag.y=p.y;draw()}
- else if(pan){const k=toSvg(0,0).k;V.x=pan.vx-(ev.clientX-pan.cx)*k;V.y=pan.vy-(ev.clientY-pan.cy)*k;setVB()}});
+ if(drag){const p=toSvg(ev.clientX,ev.clientY);drag.fx=p.x;drag.fy=p.y;drag.x=p.x;drag.y=p.y;heat(.18)}
+ else if(pan){const k=toSvg(0,0).k;const nx=pan.vx-(ev.clientX-pan.cx)*k,ny=pan.vy-(ev.clientY-pan.cy)*k;if(!panRaf)panRaf=requestAnimationFrame(()=>{panRaf=null;V.x=nx;V.y=ny;setVB()});else{V.x=nx;V.y=ny}}});
 const up=ev=>{pts.delete(ev.pointerId);svg.classList.remove('panning');
- if(drag&&!moved)pick(sel&&sel.id===drag.id?null:drag.id);else if(pan&&!moved)pick(null);drag=null;pan=null};
+ if(drag){const d=drag;d.fx=d.fy=null;if(moved)heat(.12);else pick(sel&&sel.id===d.id?null:d.id)}else if(pan&&!moved&&(sel||hl))pick(null);drag=null;pan=null};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-svg.addEventListener('wheel',ev=>{ev.preventDefault();const p=toSvg(ev.clientX,ev.clientY);zoom(ev.deltaY>0?1.12:1/1.12,p.x,p.y)},{passive:false});
+svg.addEventListener('pointerleave',()=>{if(hov&&!sel){hov=null;style()}});
+// smooth wheel: accumulate into a short eased zoom
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const p=toSvg(ev.clientX,ev.clientY);const f=Math.exp(ev.deltaY*0.0015);zoom(f,p.x,p.y,false)},{passive:false});
 svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.n');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sel)pick(null)});
-document.getElementById('zin').onclick=()=>zoom(1/1.25);document.getElementById('zout').onclick=()=>zoom(1.25);document.getElementById('fit').onclick=fit;
-document.getElementById('lab').onclick=e=>{allLab=!allLab;e.currentTarget.setAttribute('aria-pressed',allLab);draw()};
-document.getElementById('rst').onclick=()=>{layout();draw();fit()};
-// ---------- share
+svg.addEventListener('focusin',ev=>{const g=ev.target.closest('.n');if(g&&!sel){hov=byId[g.dataset.id];style()}});
+document.getElementById('zin').onclick=()=>zoom(1/1.35,undefined,undefined,true);document.getElementById('zout').onclick=()=>zoom(1.35,undefined,undefined,true);document.getElementById('fit').onclick=()=>fit();
+document.getElementById('lab').onclick=e=>{allLab=!allLab;e.currentTarget.setAttribute('aria-pressed',allLab);style()};
+document.getElementById('rst').onclick=()=>{N.forEach(n=>{n.x+=(Math.random()-.5)*260;n.y+=(Math.random()-.5)*260});heat(1);setTimeout(()=>fit(),900)};
+// share
 const ok=m=>{const o=document.getElementById('ok');o.textContent=m;setTimeout(()=>o.textContent='',2500)};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);ok('Copied.')}catch(e){ok('Copy blocked here. Select the text and copy it by hand.')}};
 document.getElementById('slink').value=CANONICAL_URL;
-document.getElementById('semb').value=`<iframe src="${CANONICAL_URL}" width="100%" height="720" style="border:1px solid #ccc;border-radius:8px" allowfullscreen title="Nvidia saga connection map"></iframe>`;
+document.getElementById('semb').value=`<iframe src="${CANONICAL_URL}" width="100%" height="760" style="border:1px solid #ccc;border-radius:8px" allowfullscreen title="Nvidia saga connection map"></iframe>`;
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(document.getElementById(b.dataset.copy).value));
 try{if(window.QRCode){new QRCode(document.getElementById('qr'),{text:CANONICAL_URL,width:150,height:150,correctLevel:QRCode.CorrectLevel.M});document.getElementById('qrn').textContent='Scan to open the map on another device.'}else throw 0}catch(e){document.getElementById('qr').style.display='none';document.getElementById('qrn').textContent='The QR code library could not load here. Use the link above.'}
 const svgText=()=>{const c=svg.cloneNode(true);c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',1600);c.setAttribute('height',Math.round(1600*V.h/V.w));c.insertAdjacentHTML('afterbegin',`<rect x="${V.x}" y="${V.y}" width="${V.w}" height="${V.h}" fill="${css('--canvas')}"/>`);c.querySelectorAll('text').forEach(t=>t.setAttribute('font-family','Inter, Arial, sans-serif'));return new XMLSerializer().serializeToString(c)};
@@ -334,34 +494,229 @@ document.getElementById('csvg').onclick=()=>copy(svgText());
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const dp=document.getElementById('dpng');
 if(framed)dp.hidden=true;else dp.onclick=()=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=1600;cv.height=Math.round(1600*V.h/V.w);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nvidia-saga-map.png';a.click();ok('PNG downloaded.')})};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgText())};
-// ---------- timeline + sources
+
+// ================= ASSEMBLY =================
+const CTY={JP:'Japan',KR:'Korea',TW:'Taiwan',US:'USA',CN:'China',SG:'Singapore',MY:'Malaysia'};
+const STAGES=[
+{name:'Raw materials',part:'Silicon wafer + ABF film',where:['JP'],
+ how:'Everything starts as polished 300 mm silicon wafers and Ajinomoto Build-up Film (ABF), the insulating film every advanced chip substrate is laminated from. Ajinomoto in Japan is effectively the only ABF supplier.',
+ who:[['JP','Ajinomoto (Kawasaki area): ABF film, sole supplier'],['JP','Japanese wafer makers such as Shin-Etsu and SUMCO: silicon wafers']],src:[SX,SX+5],
+ news:{title:'The money that bought the materials',fig:'$118B',text:'Nvidia’s maximum exposure on guarantees for customer projects as of Oct 25. Most of it backs OpenAI’s Ohio campus, and about $32B sits with neoclouds. The WSJ reports some deals were led by Huang’s son-in-law, and that Kress pushed back on several.',ids:['OAI','NEO','NC','CK'],label:'Money'}},
+{name:'Logic die',part:'Two GPU compute dies',where:['TW','US'],
+ how:'TSMC makes the GPU dies: a custom 4NP process for Blackwell and N3 for Rubin. Each package carries two reticle-sized dies, about 208B transistors in Blackwell and 336B in Rubin. Blackwell wafers have also come out of TSMC Arizona since October 2025, but they still fly to Taiwan for packaging.',
+ who:[['TW','TSMC Fab 18, Tainan: primary'],['US','TSMC Fab 21, Phoenix: second source']],src:[SX,SX+1,SX+4],
+ news:{title:'The core: Jensen Huang',fig:'11 days',text:'The chip is designed around one centre, and so was the company. Huang resigned Nov 12 after admitting an affair with Alice Huang, and was reinstated Nov 23 after President Trump pressed the board.',ids:['JH','KP','BOARD','HJ','TRUMP'],label:'Huang'}},
+{name:'HBM memory',part:'8 stacked memory towers',where:['KR','JP','TW'],
+ how:'Eight high-bandwidth memory stacks sit around the dies: HBM3E on Blackwell and HBM4 on Rubin, up to 288 GB per GPU. Each stack is a tower of DRAM dies drilled through and bonded. All three makers are certified, and SK hynix has the largest reported share.',
+ who:[['KR','SK hynix, Icheon: primary'],['KR','Samsung, Pyeongtaek'],['JP','Micron, Hiroshima (and Taichung, Taiwan)']],src:[SX,SX+1,SX+4],
+ news:{title:'Eight stacks of scrutiny',fig:'8',text:'Eight bodies are now holding pieces of the record: Commerce/BIS, DOJ, three House committees, Senate Banking, Singapore, Malaysia, the board’s Wachtell investigation, and Beijing, which denies the spy claim.',ids:['BIS','DOJ','HOUSE','SENB','SG','MY','WLRK','PRC'],label:'Scrutiny'}},
+{name:'Substrate',part:'ABF package substrate',where:['JP','TW','KR'],
+ how:'The dies sit on a multilayer ABF substrate that fans thousands of tiny contacts out to the board. Ibiden is the main supplier. On Nov 17, Kinsus agreed to expand Nvidia-dedicated capacity more than 3.5 times in Taoyuan, and Samsung Electro-Mechanics amended its deal for its Sejong and Busan lines.',
+ who:[['JP','Ibiden, Ogaki: primary'],['TW','Unimicron'],['TW','Kinsus, Taoyuan: 3.5x+ from H2 2027'],['KR','Samsung Electro-Mechanics, Sejong/Busan']],src:[SX,SX+2,SX+3,15],
+ news:{title:'The base: who owns Megaspeed',fig:'5 layers',text:'Under the company is an ownership chain: 7Road’s Singapore unit, then a BVI vehicle, then Swiftdata, owned by CEO Tan Yong Pong. Sayari finds director names that match people in 7Road’s Chinese ownership trail, plus an SOE-flagged investor. That match is unconfirmed.',ids:['7RCN','7RHK','HLBVI','SWD','TYP','DIR','NBSOE'],label:'Ownership'}},
+{name:'Advanced packaging',part:'CoWoS-L interposer',where:['TW','US'],
+ how:'TSMC’s CoWoS-L joins the dies and memory on a silicon bridge-and-interposer layer, the step Nvidia cannot route around. TSMC is the sole high-volume source. SPIL and Amkor are adding capacity, and Amkor’s Arizona line targets 2028.',
+ who:[['TW','TSMC CoWoS-L lines: sole volume source'],['TW','SPIL: expanded agreement, Nov 17'],['US','Amkor, Peoria AZ: planned 2028']],src:[SX,SX+1,SX+2],
+ news:{title:'The interposer: Alice Huang and Megaspeed',fig:'$4.6B+',text:'An interposer connects compute to memory. In the story, Megaspeed is the piece that connected Nvidia’s chips to Chinese demand. It became a Nvidia Cloud Partner in Nov 2023, and customs records reportedly show $4.6B+ of Nvidia hardware moving into Southeast Asia by Nov 2025.',ids:['AH','MSI','KW','LM','LYL'],label:'Megaspeed'}},
+{name:'Test',part:'Final test and binning',where:['TW','US'],
+ how:'Finished packages are tested, binned and burned in before they ship. KYEC handles much of this work, and Nvidia is advancing about $1.1B to build out U.S. test sites.',
+ who:[['TW','KYEC'],['US','KYEC U.S. sites: planned']],src:[SX],
+ news:{title:'The test that failed: partner vetting',fig:'19 mo.',text:'That is roughly how long Megaspeed spent in Nvidia’s Cloud Partner program before Nvidia put it on a no-sell list (Nov 2023 to Jun 2025), after Commerce began asking questions. Nvidia says it found no evidence of smuggling.',ids:['NVDA','MSI','BIS','SG'],label:'Vetting'}},
+{name:'Server assembly',part:'Boards, trays and racks',where:['TW','US','CN'],
+ how:'Packaged GPUs are mounted on boards and built into servers and racks by contract manufacturers: Foxconn, Quanta and Wistron, plus brands such as Gigabyte’s Giga Computing, Supermicro and Aivres. Foxconn (Houston) and Wistron (Texas) are adding U.S. rack lines.',
+ who:[['TW','Foxconn, Quanta, Wistron'],['TW','Giga Computing: 181 records to Speedmatrix'],['US','Aivres (Inspur unit): 1,294 records to Speedmatrix'],['CN','H3C, Xiamen Yuanchou, Wuhan Huagong']],src:[SX,SX+5],
+ news:{title:'Built into servers, shipped to Speedmatrix',fig:'2,063',text:'That is the number of inbound shipment records Sayari holds for Speedmatrix from Jan 2025 to Feb 2026. 63% name Aivres, a unit of Inspur, as the shipper; Sayari flags Aivres under the BIS 50% rule. One Feb 26, 2026 line reads "NVIDIA GPU base board".',ids:['AIV','INSE','INSG','GIGA','H3C','XYC','WHG','SMCI'],label:'Shippers'}},
+{name:'Deployment',part:'Racked in a data hall',where:['MY','SG','CN'],
+ how:'Racks are installed and wired into a data center, then the compute is sold or rented. Speedmatrix ran capacity in Malaysia, reportedly linked by Singapore networking to users in China.',
+ who:[['MY','Speedmatrix, Klang: reportedly $4.8B of Nvidia-equipped gear'],['SG','Megaspeed International: owner'],['CN','Alibaba: reported renter']],src:[8,5],
+ news:{title:'Racked and rented, then blacklisted',fig:'7',text:'On Nov 23, the day Huang was reinstated, Commerce added six Megaspeed-linked companies and an Alibaba unit to the Entity List under a presumption of denial. Malaysia says there is no sign the chips were re-exported.',ids:['SPM','MSF','MSMY','MSID','MSTH','ALI','APEX'],label:'Entity List'}}];
+// ---- isometric renderer (realistic materials)
+const iso=document.getElementById('iso');
+const SC=30,OX=410,OY=358,C=.866;
+const P=(x,y,z)=>[OX+(x-y)*C*SC,OY+(x+y)*0.5*SC-z*SC];
+const f2=v=>v.toFixed(2);
+// affine maps from flat face coordinates to screen
+const Mt=z=>`matrix(${f2(C*SC)},${f2(.5*SC)},${f2(-C*SC)},${f2(.5*SC)},${OX},${f2(OY-z*SC)})`; // top plane (x,y)
+const Ml=y=>`matrix(${f2(C*SC)},${f2(.5*SC)},0,${-SC},${f2(OX-y*C*SC)},${f2(OY+y*.5*SC)})`;   // front-left plane (x,z)
+const Mr=x=>`matrix(${f2(-C*SC)},${f2(.5*SC)},0,${-SC},${f2(OX+x*C*SC)},${f2(OY+x*.5*SC)})`;  // front-right plane (y,z)
+let _s=11;const rnd=()=>(_s=(_s*16807)%2147483647)/2147483647;
+const NSE='vector-effect="non-scaling-stroke"';
+// a lit slab: m={top,left,right, topX(x,y,w,d), leftX(x,z,w,h), rightX(y,z,d,h), gloss}
+function slab(x,y,z,w,d,h,m){
+ const e=[P(x,y+d,z+h),P(x+w,y+d,z+h),P(x+w,y,z+h)].map(p=>p.map(f2).join(',')).join(' ');
+ return `<g transform="${Ml(y+d)}"><rect x="${x}" y="${z}" width="${w}" height="${h}" fill="${m.left}"/>${m.leftX?m.leftX(x,z,w,h):''}<rect x="${x}" y="${z}" width="${w}" height="${h}" fill="url(#sideL)"/></g>
+ <g transform="${Mr(x+w)}"><rect x="${y}" y="${z}" width="${d}" height="${h}" fill="${m.right}"/>${m.rightX?m.rightX(y,z,d,h):''}<rect x="${y}" y="${z}" width="${d}" height="${h}" fill="url(#sideR)"/></g>
+ <g transform="${Mt(z+h)}" class="face-top"><rect class="face" x="${x}" y="${y}" width="${w}" height="${d}" fill="${m.top}" ${NSE} stroke="rgba(0,0,0,0)"/>${m.topX?m.topX(x,y,w,d):''}<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#${m.gloss?'gloss':'lit'})" pointer-events="none"/></g>
+ <polyline points="${e}" fill="none" stroke="#fff" stroke-opacity="${m.gloss?.55:.28}" stroke-width="1"/>`}
+// contact shadow on the plane below a part
+const shadowRect=(x,y,z,w,d,s=.12)=>`<g transform="${Mt(z)}"><rect x="${x-s}" y="${y-s}" width="${w+2*s}" height="${d+2*s}" rx="${s}" fill="#000" filter="url(#cblur)"/></g>`;
+function traces(x0,y0,x1,y1,n){let out='';for(let i=0;i<n;i++){let x=x0+rnd()*(x1-x0),y=y0+rnd()*(y1-y0);let d=`M${f2(x)},${f2(y)}`;let dir=Math.floor(rnd()*8);
+ for(let k=0;k<3+Math.floor(rnd()*3);k++){const L=.3+rnd()*1.3,a=dir*Math.PI/4;x=Math.min(x1,Math.max(x0,x+Math.cos(a)*L));y=Math.min(y1,Math.max(y0,y+Math.sin(a)*L));d+=`L${f2(x)},${f2(y)}`;dir=(dir+(rnd()<.5?1:7))%8;if(rnd()<.4)dir=(dir+(rnd()<.5?1:7))%8}
+ out+=`<path d="${d}" fill="none" stroke="#5fbf7f" stroke-opacity="${.25+rnd()*.3}" stroke-width="${rnd()<.2?1.8:1}" ${NSE} stroke-linejoin="round"/><circle cx="${f2(x)}" cy="${f2(y)}" r=".05" fill="#e0c068"/>`}return out}
+const MAT={
+ pcb:{top:'url(#pcbG)',left:'#b9a874',right:'#9c8c5c',leftX:(x,z,w,h)=>`<rect x="${x}" y="${z}" width="${w}" height="${h}" fill="url(#fr4)"/>`,rightX:(y,z,d,h)=>`<rect x="${y}" y="${z}" width="${d}" height="${h}" fill="url(#fr4)"/>`},
+ sub:{top:'url(#subG)',left:'#4a3b20',right:'#3a2e18',leftX:(x,z,w,h)=>`<rect x="${x}" y="${z}" width="${w}" height="${h}" fill="url(#layers)"/>`,rightX:(y,z,d,h)=>`<rect x="${y}" y="${z}" width="${d}" height="${h}" fill="url(#layers)"/>`},
+ int:{top:'url(#intG)',left:'#7c8894',right:'#636e79',gloss:1,topX:(x,y,w,d)=>`<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#wires)"/>`},
+ die:{top:'url(#dieG)',left:'#2a2f3a',right:'#1c2029',gloss:1,topX:(x,y,w,d)=>`<rect x="${x+.08}" y="${y+.08}" width="${w-.16}" height="${d-.16}" fill="url(#sms)"/><rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#irid)" opacity=".35"/>`},
+ hbm:{top:'#2b2f35',left:'#555c64',right:'#454b52',gloss:1,leftX:(x,z,w,h)=>`<rect x="${x}" y="${z}" width="${w}" height="${h}" fill="url(#dram)"/>`,rightX:(y,z,d,h)=>`<rect x="${y}" y="${z}" width="${d}" height="${h}" fill="url(#dram)"/>`,topX:(x,y,w,d)=>`<rect x="${x+.12}" y="${y+.12}" width="${w-.24}" height="${d-.24}" fill="#3a4048"/>`},
+ cap:{top:'#c9a86a',left:'#a88a50',right:'#8c7240'},
+ ind:{top:'#3c4046',left:'#2c3035',right:'#222529',topX:(x,y,w,d)=>`<circle cx="${x+w/2}" cy="${y+d/2}" r="${w*.28}" fill="#55595f"/>`},
+ abf:{top:'rgba(214,160,72,.85)',left:'#a8742e',right:'#8a5e24'},
+ rack:{top:'url(#rackTop)',left:'#2a2e33',right:'#1d2024',
+  leftX:(x,z,w,h)=>{let s=`<rect x="${x}" y="${z}" width="${w}" height="${h}" fill="#17191c"/>`;const U=10;for(let i=0;i<U;i++){const zz=z+.25+i*(h-.5)/U,hh=(h-.5)/U-.06;
+   s+=`<rect x="${x+.12}" y="${zz}" width="${w-.24}" height="${hh}" fill="url(#mesh)"/><rect x="${x+.12}" y="${zz}" width="${w-.24}" height="${hh}" fill="none" stroke="#4a5057" stroke-width=".8" ${NSE}/>`+
+   `<circle cx="${x+.28}" cy="${zz+hh/2}" r=".045" fill="${i%3===1?'#4fb7ff':'#7fe04a'}"><animate attributeName="opacity" values="1;.3;1" dur="${1.2+i*.17}s" repeatCount="indefinite"/></circle><rect x="${x+w-.5}" y="${zz+hh*.25}" width=".28" height="${hh*.5}" fill="#3b4047"/>`}return s},
+  rightX:(y,z,d,h)=>`<rect x="${y}" y="${z}" width="${d}" height="${h}" fill="url(#brushed)"/>`+[...Array(14)].map((_,i)=>`<rect x="${y+.3}" y="${z+.4+i*.33}" width="${d-.6}" height=".06" rx=".03" fill="#0d0e10" opacity=".7"/>`).join('')}
+};
+// parts in drawing order (bottom to top), stage index, explode lift (px), label anchor
+const PARTS=[
+ {s:0,lift:0,label:[-9.4,-2.6,.1],draw:()=>{
+   const cx=-10,cy=-2.6,r=2.3;
+   return `<g transform="${Mt(.02)}"><circle cx="${cx+.06}" cy="${cy+.1}" r="${r}" fill="#000" opacity=".25" filter="url(#cblur)"/>
+   <clipPath id="wclip"><circle cx="${cx}" cy="${cy}" r="${r-.06}"/></clipPath>
+   <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#waferG)" stroke="#8a95a1" stroke-width="1" ${NSE}/>
+   <g clip-path="url(#wclip)"><rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="url(#wdies)"/><rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="url(#rainbow)" opacity=".55" style="mix-blend-mode:screen"/><rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" fill="url(#streak)"/></g>
+   <path d="M${cx-.12},${cy+r} L${cx},${cy+r-.14} L${cx+.12},${cy+r}" fill="#cfd5db" stroke="#8a95a1" ${NSE}/></g>`+
+   slab(-11,.2,0,1.9,1.2,.06,MAT.abf)+slab(-10.9,.3,.06,1.7,1.0,.06,MAT.abf)}},
+ {s:6,lift:0,label:[-2,4,.32],draw:()=>{_s=11;
+   let s=slab(-5.5,-4,0,11,8,.32,{...MAT.pcb,topX:(x,y,w,d)=>traces(x+.2,y+.2,x+w-.2,y+d-.2,90)+
+    [...Array(18)].map((_,i)=>`<rect x="${x+1.2+i*.48}" y="${y+d-.32}" width=".3" height=".26" rx=".04" fill="url(#gold)"/>`).join('')+
+    [[x+.35,y+.35],[x+w-.35,y+.35],[x+.35,y+d-.35],[x+w-.35,y+d-.35]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r=".2" fill="#d9b85c"/><circle cx="${a}" cy="${b}" r=".11" fill="#0b2416"/>`).join('')+
+    `<text x="${x+.6}" y="${y+d-.6}" font-size=".32" fill="#e9efe9" opacity=".75" font-family="Inter,Arial">GPU TRAY · REV A</text><rect x="${x+1.6}" y="${y+1.6}" width="${w-3.2}" height="${d-3.2}" fill="none" stroke="#e9efe9" stroke-opacity=".5" stroke-dasharray="4 3" ${NSE}/>`});
+   for(let i=0;i<8;i++)s+=slab(-4.9+i*.62,-3.7,.32,.48,.48,.36,MAT.ind);
+   for(let i=0;i<6;i++)s+=slab(4.4,-2.6+i*.7,.32,.6,.45,.42,{top:'#1b1d21',left:'#2a2d33',right:'#202328',topX:(x,y,w,d)=>`<circle cx="${x+w/2}" cy="${y+d/2}" r=".16" fill="#3b3f46"/>`});
+   return s}},
+ {s:3,lift:70,label:[3.7,2,.9],draw:()=>{let s=shadowRect(-3.6,-3,.32,7.2,6)+slab(-3.6,-3,.32,7.2,6,.34,{...MAT.sub,topX:(x,y,w,d)=>`<rect x="${x}" y="${y}" width="${w}" height="${d}" fill="url(#pads)"/>`});
+   _s=5;for(let i=0;i<22;i++){const side=i%4,t=(i>>2)/5.5;const cx=side===0?-3.35+t*6.5:side===1?3.15:side===2?-3.35+t*6.5:-3.4,cy=side===0?-2.8:side===1?-2.7+t*5.2:2.6,cy2=side===3?-2.7+t*5.2:cy;
+    s+=slab(cx,side===3?cy2:cy,.66,.22,.12,.07,MAT.cap)}return s}},
+ {s:4,lift:130,label:[3.1,1.6,1.2],draw:()=>shadowRect(-3,-2.5,.66,6,5,.1)+slab(-3,-2.5,.66,6,5,.16,MAT.int)},
+ {s:1,lift:200,label:[-1.4,1.8,1.3],draw:()=>shadowRect(-1.45,-1.7,.82,2.9,3.4,.08)+slab(-1.45,-1.7,.82,1.4,3.4,.3,MAT.die)+slab(0.05,-1.7,.82,1.4,3.4,.3,MAT.die)},
+ {s:2,lift:200,label:[2.9,-2.5,1.3],draw:()=>[-2.2,-1.1,0,1.1].map(y=>shadowRect(-2.75,y,.82,.95,.95,.06)+slab(-2.75,y,.82,.95,.95,.3,MAT.hbm)+shadowRect(1.8,y,.82,.95,.95,.06)+slab(1.8,y,.82,.95,.95,.3,MAT.hbm)).join('')},
+ {s:5,lift:205,left:1,label:[-2.9,-2.4,1.75],draw:()=>`<g transform="${Mt(1.75)}"><rect x="-2.9" y="-2.4" width="5.8" height="4.8" rx=".15" fill="url(#glass)" stroke="#e8251a" stroke-opacity=".8" ${NSE}/>${[...Array(6)].map((_,i)=>[...Array(5)].map((_,j)=>`<circle cx="${-2.4+i*.96}" cy="${-1.9+j*.95}" r=".06" fill="#e8251a" opacity=".6"/>`).join('')).join('')}<text x="-2.7" y="2.2" font-size=".28" fill="#e8251a" font-family="Inter,Arial" font-weight="700">PROBE CARD · FINAL TEST</text></g>`},
+ {s:7,lift:0,left:1,label:[8.4,0.2,.3],draw:()=>`<g transform="${Mt(0)}"><rect x="7.2" y="-2.4" width="2.9" height="2.9" rx=".1" fill="#000" opacity=".35" filter="url(#cblur)"/></g>`+slab(7.4,-2.2,0,2.4,2.4,5.2,MAT.rack)}];
+let cur=0,exploded=true,mode='prod',timer=null,isoBuilt=false;
+function buildIso(){
+ const bg=css('--canvas');
+ const defs=`<defs>
+ <radialGradient id="floor" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="cblur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".12"/></filter>
+ <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+ <linearGradient id="gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset=".38" stop-color="#fff" stop-opacity=".02"/><stop offset=".46" stop-color="#fff" stop-opacity=".38"/><stop offset=".54" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+ <linearGradient id="sideL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="sideR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+ <linearGradient id="pcbG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d7444"/><stop offset="1" stop-color="#0e4a2a"/></linearGradient>
+ <linearGradient id="subG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5a34"/><stop offset="1" stop-color="#4c3d22"/></linearGradient>
+ <linearGradient id="intG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6c0cb"/><stop offset=".5" stop-color="#8996a4"/><stop offset="1" stop-color="#6f7b88"/></linearGradient>
+ <linearGradient id="dieG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4252"/><stop offset=".5" stop-color="#1c212b"/><stop offset="1" stop-color="#11141a"/></linearGradient>
+ <linearGradient id="irid" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#6a3dff" stop-opacity="0"/><stop offset=".35" stop-color="#6a3dff" stop-opacity=".5"/><stop offset=".5" stop-color="#22c3e6" stop-opacity=".55"/><stop offset=".65" stop-color="#58e08a" stop-opacity=".35"/><stop offset="1" stop-color="#58e08a" stop-opacity="0"/></linearGradient>
+ <radialGradient id="waferG" cx="42%" cy="38%" r="70%"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".55" stop-color="#c4ccd5"/><stop offset="1" stop-color="#8f9cab"/></radialGradient>
+ <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fd8"/><stop offset=".22" stop-color="#6a5cff"/><stop offset=".42" stop-color="#22d1ee"/><stop offset=".6" stop-color="#5ef08f"/><stop offset=".8" stop-color="#ffd84a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient>
+ <linearGradient id="streak" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#e8251a" stop-opacity=".08"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".5" stop-color="#d4a83c"/><stop offset="1" stop-color="#a77c1e"/></linearGradient>
+ <linearGradient id="rackTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5058"/><stop offset="1" stop-color="#2b2f35"/></linearGradient>
+ <linearGradient id="brushed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2e34"/><stop offset=".5" stop-color="#363b42"/><stop offset="1" stop-color="#24272c"/></linearGradient>
+ <pattern id="wdies" width=".42" height=".52" patternUnits="userSpaceOnUse"><rect width=".42" height=".52" fill="#aeb8c4"/><rect x=".02" y=".02" width=".38" height=".48" fill="#c9d1da"/><rect x=".06" y=".08" width=".3" height=".2" fill="#9aa6b4" opacity=".6"/></pattern>
+ <pattern id="sms" width=".2" height=".24" patternUnits="userSpaceOnUse"><rect width=".2" height=".24" fill="#202633"/><rect x=".015" y=".015" width=".17" height=".21" fill="#2a3242"/><rect x=".04" y=".05" width=".12" height=".06" fill="#34405a" opacity=".7"/></pattern>
+ <pattern id="wires" width=".18" height=".18" patternUnits="userSpaceOnUse"><path d="M0,.09H.18M.09,0V.18" stroke="#5d6a78" stroke-width=".012" opacity=".7"/><circle cx=".09" cy=".09" r=".018" fill="#c9a24a" opacity=".6"/></pattern>
+ <pattern id="pads" width=".22" height=".22" patternUnits="userSpaceOnUse"><circle cx=".11" cy=".11" r=".035" fill="#d8b45a" opacity=".55"/></pattern>
+ <pattern id="dram" width="1" height=".0375" patternUnits="userSpaceOnUse"><rect width="1" height=".0375" fill="#4c535b"/><rect width="1" height=".008" fill="#9aa3ad" opacity=".8"/></pattern>
+ <pattern id="layers" width="1" height=".06" patternUnits="userSpaceOnUse"><rect width="1" height=".06" fill="#4a3b20"/><rect width="1" height=".015" fill="#c08a3e" opacity=".85"/></pattern>
+ <pattern id="fr4" width="1" height=".08" patternUnits="userSpaceOnUse"><rect width="1" height=".08" fill="#a8996a"/><rect width="1" height=".012" fill="#c98a3c"/><rect y=".05" width="1" height=".01" fill="#6f6440" opacity=".6"/></pattern>
+ <pattern id="mesh" width=".07" height=".07" patternUnits="userSpaceOnUse"><rect width=".07" height=".07" fill="#2c3036"/><circle cx=".035" cy=".035" r=".019" fill="#0b0c0e"/></pattern>
+ </defs>`;
+ const sh=P(0,0,0);
+ const floor=`<ellipse cx="${sh[0]+30}" cy="${sh[1]+10}" rx="420" ry="200" fill="url(#floor)"/><ellipse id="isoShadow" cx="${sh[0]}" cy="${sh[1]+34}" rx="250" ry="92" fill="#000" fill-opacity=".28" filter="url(#soft)"/>`;
+ const parts=PARTS.map((pt,i)=>`<g class="part" id="pt${i}" style="opacity:0;transform:translateY(-60px)">${pt.draw()}</g>`).join('');
+ const labs=PARTS.map((pt,i)=>{const lp=P(...pt.label),L=pt.left?-1:1,lx=lp[0]+18*L;return `<g class="plab" id="pl${i}" style="opacity:0"><line x1="${lp[0]}" y1="${lp[1]}" x2="${lx+4*L}" y2="${lp[1]}" stroke-width="1.2"/><circle cx="${lp[0]}" cy="${lp[1]}" r="3.5"/><rect class="pill" rx="9" height="22" y="${lp[1]-11}" fill="${bg}" fill-opacity=".92" stroke-width="1"/><text x="${lx+12*L}" y="${lp[1]+4.5}" font-size="13" text-anchor="${pt.left?'end':'start'}"></text></g>`}).join('');
+ const scan=`<g id="scan" style="opacity:0;transition:opacity .4s"><rect x="150" y="0" width="5" height="520" fill="#e8251a" opacity=".3"><animate attributeName="x" values="150;660;150" dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/></rect></g>`;
+ iso.innerHTML=defs+floor+parts+labs+scan;isoBuilt=true;
+}
+
+function drawIso(){
+ if(!isoBuilt)buildIso();
+ const ink=css('--ink');
+ PARTS.forEach((pt,i)=>{const vis=pt.s<=cur,isCur=pt.s===cur,dy=exploded?-pt.lift:0;
+  const g=document.getElementById('pt'+i),l=document.getElementById('pl'+i);
+  const delay=exploded?(i*40):((PARTS.length-i)*40);
+  g.style.transitionDelay=vis&&isCur?'0ms':delay+'ms';
+  g.style.transform=`translateY(${vis?dy:dy-70}px)`;g.style.opacity=vis?1:0;g.classList.toggle('cur',isCur);
+  l.style.transitionDelay=g.style.transitionDelay;l.style.transform=`translateY(${dy}px)`;l.style.opacity=vis?(isCur?1:(exploded?.72:0)):0;
+  const c=isCur?'#e8251a':ink;l.querySelector('line').setAttribute('stroke',c);l.querySelector('circle').setAttribute('fill',c);
+  const tx=l.querySelector('text');tx.setAttribute('fill',c);tx.setAttribute('font-weight',isCur?700:500);
+  const st=STAGES[pt.s];tx.textContent=`${pt.s+1}. ${mode==='prod'?st.part:st.news.label}`;
+  const pr=l.querySelector('.pill');try{const bb=tx.getBBox();pr.setAttribute('x',bb.x-8);pr.setAttribute('width',bb.width+16)}catch(e){}pr.setAttribute('stroke',isCur?'#e8251a':css('--line'))});
+ document.getElementById('scan').style.opacity=cur===5?1:0;
+ const s=document.getElementById('isoShadow');s.style.transition='opacity .9s';s.style.opacity=exploded?.45:.9;
+ iso.setAttribute('viewBox',iso.clientWidth&&iso.clientWidth<600?'130 95 640 440':'0 0 820 520');
+ document.getElementById('isolab').textContent=`Stage ${cur+1} of 8 · ${STAGES[cur].name}`;
+}
+function sheet(){const s=STAGES[cur];
+ const ids=s.news.ids.filter(i=>byId[i]);
+ document.getElementById('sheet').innerHTML=`<span class="kicker">Stage ${cur+1} of 8 · How it's built</span><h3>${esc(s.name)}: ${esc(s.part)}</h3><p style="margin:6px 0">${esc(s.how)}</p>
+ <ul class="who">${s.who.map(w=>`<li><b class="c">${w[0]}</b><span>${esc(w[1])}</span></li>`).join('')}</ul>
+ <p class="small">Sources: ${s.src.map(i=>S[i]?`<a href="${S[i][1]}" target="_blank" rel="noopener">${esc(S[i][0].split(':')[0])}</a>`:'').filter(Boolean).join(' · ')}</p>
+ <div class="news"><span class="kicker">In the news at this layer</span><h3>${esc(s.news.title)}</h3><div class="fig2">${esc(s.news.fig)}</div><p style="margin:4px 0">${esc(s.news.text)}</p>
+ <div class="act">${ids.map(i=>`<button data-go="${i}">${esc(byId[i].label)}</button>`).join('')}</div>
+ <button class="tb" data-focus="st${cur}">Show these ${ids.length} actors on the map →</button></div>`;
+ document.getElementById('steps').innerHTML=STAGES.map((x,i)=>`<button class="dotb${i<cur?' done':''}" data-step="${i}" ${i===cur?'aria-current="step"':''}><b>${i+1}</b>${esc(mode==='prod'?x.name:x.news.label)}</button>`).join('');
+ const seen=new Set(STAGES.slice(0,cur).flatMap(x=>x.where));
+ const order=['JP','KR','TW','US','CN','SG','MY'];
+ document.getElementById('route').innerHTML='<span class="small" style="margin-right:4px">Where:</span>'+order.map((c,i)=>`${i?'<span class="arrow">›</span>':''}<span class="cty${s.where.includes(c)?' now':seen.has(c)?' on':''}"><b>${c}</b>${CTY[c]}</span>`).join('');
+}
+function go(i){cur=(i+STAGES.length)%STAGES.length;drawIso();sheet();try{history.replaceState(null,'','#assembly')}catch(e){}}
+const FOCUS={};STAGES.forEach((s,i)=>FOCUS['st'+i]=[`stage ${i+1}, ${s.news.title}`,s.news.ids.filter(x=>byId[x])]);
+document.getElementById('steps').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){stop();go(+b.dataset.step)}});
+document.getElementById('aprev').onclick=()=>{stop();go(cur-1)};document.getElementById('anext').onclick=()=>{stop();go(cur+1)};
+const pb=document.getElementById('aplay');
+function stop(){clearInterval(timer);timer=null;pb.setAttribute('aria-pressed','false');pb.textContent='Play build'}
+pb.onclick=()=>{if(timer)return stop();pb.setAttribute('aria-pressed','true');pb.textContent='Pause';if(cur===7)go(0);timer=setInterval(()=>{if(cur>=7){stop();return}go(cur+1)},2600)};
+document.getElementById('aexp').onclick=e=>{exploded=!exploded;e.currentTarget.setAttribute('aria-pressed',exploded);e.currentTarget.textContent=exploded?'Exploded view':'Assembled view';drawIso()};
+const mp=document.getElementById('mprod'),mn=document.getElementById('mnews');
+mp.onclick=()=>{mode='prod';mp.setAttribute('aria-pressed',true);mn.setAttribute('aria-pressed',false);drawIso();sheet()};
+mn.onclick=()=>{mode='news';mn.setAttribute('aria-pressed',true);mp.setAttribute('aria-pressed',false);drawIso();sheet()};
+document.addEventListener('keydown',ev=>{if(curView==='assembly'&&!ev.target.closest('input,textarea')){if(ev.key==='ArrowRight'){stop();go(cur+1)}if(ev.key==='ArrowLeft'){stop();go(cur-1)}}if(ev.key==='Escape'&&curView==='map'&&(sel||hl))pick(null)});
+
+// ================= STORY / TIMELINE / SOURCES =================
+const LAY=[
+['The personal layer','Jensen Huang co-founded Nvidia in 1993. He resigned on Nov 12, 2026 after admitting an affair with Alice Huang, a former Megaspeed executive whom U.S. intelligence reportedly saw as an asset for China; Beijing denies this. Kress became interim CEO and Jones board chair. Eleven days later, after the President pressed the board, it reinstated Huang.',['JH','AH','CK','HJ','KP','BOARD','TRUMP'],[0,1,2,4,22]],
+['The corporate layer','Megaspeed began as 7Road International, the Singapore arm of a Chinese gaming group. It moved through a BVI company and ended up owned by Swiftdata, then set up three Malaysian companies in early 2024, all flagged for mass business registration. Nvidia made it a Cloud Partner days after the ownership change.',['MSI','SWD','TYP','7RHK','7RCN','HLBVI','DIR','NBSOE','SPM','MSF','MSMY'],[5,8]],
+['The hardware layer','Speedmatrix reportedly bought $4.8B of Nvidia-equipped hardware. Sayari’s import records show the shippers: Aivres, which Sayari places under the Entity-Listed Inspur, sent 63% of records, followed by Giga Computing, H3C and two smaller Chinese firms.',['AIV','INSE','INSG','GIGA','H3C','XYC','WHG','SPM'],[8]],
+['The state layer','Commerce began investigating Megaspeed in 2024, and Nvidia cut it off in June 2025. Singapore held Alice Huang’s passport and charged associate Li Ming in a related case. On the day Huang was reinstated, Commerce put seven firms on the Entity List. Huang faces the House on Dec 1 and the Senate on Dec 3.',['BIS','DOJ','SG','MY','HOUSE','SENB','DEMS','LM','PRC'],[9,16,6,7,13]],
+['The money layer','Nvidia had backstopped about $118B of customer projects, most of it for an OpenAI campus in Ohio, and had about $32B in neocloud commitments. Some deals were led by Huang’s son-in-law, and Kress reportedly pushed back on several. Since the ouster she has said the guarantees only take effect once a project has its own financing and is built.',['OAI','NEO','NC','CK','KIN','SEMCO'],[10,11,12,20]]];
+LAY.forEach((l,i)=>FOCUS['ly'+i]=[l[0],l[2]]);
+document.getElementById('layers').innerHTML=LAY.map((l,i)=>`<article class="lay"><span class="n">Layer ${i+1}</span><h3>${esc(l[0])}</h3><p>${esc(l[1])}${l[3].map(s=>`<sup><a href="#sources" data-view="sources">${s+1}</a></sup>`).join('')}</p><div class="pills">${l[2].slice(0,6).map(id=>`<button class="pill" style="cursor:pointer" data-go="${id}">${esc(byId[id].label)}</button>`).join('')}</div><button class="tb" style="margin-top:auto;align-self:flex-start" data-focus="ly${i}">Show this layer on the map →</button></article>`).join('');
 const T=[
-['2015','7Road International incorporated in Singapore (UEN 201535940Z).',0],
-['Oct 2022','U.S. imposes sweeping curbs on advanced AI chip sales to China.',0],
-['Mar 2023','7Road International renamed Megaspeed International; Alice Huang becomes a managing director.',0],
-['Nov 2023','Ownership moves to Swiftdata. Days later Nvidia makes Megaspeed a Cloud Partner.',0],
-['Early 2024','Speedmatrix, MSFusion and Megaspeed International Sdn Bhd are registered in Malaysia.',0],
-['Jun 2024','Speedmatrix starts receiving large AI hardware shipments.',0],
-['2024','Commerce opens an export-control investigation into Megaspeed.',0],
-['Feb 2025','Singapore opens a probe into Megaspeed and charges Li Ming in a separate case.',1],
-['Jun 2025','Nvidia puts Megaspeed on its no-sell list; U.S. and Singapore officials carry out an end-use check.',1],
-['Aug 2025','Megaspeed says Alice Huang has left the company.',0],
-['Feb 26, 2026','Last inbound Speedmatrix shipment in Sayari’s Malaysian import data.',0],
-['Nov 8, 2026','Huang publicly apologizes for being "unfaithful to my wife".',0],
-['Nov 11, 2026','NYT reports a second affair; the board meets overnight.',0],
-['Nov 12, 2026','Huang resigns. Kress becomes interim CEO; Jones becomes chair.',1],
-['Nov 17, 2026','Q3 revenue of $115.8B. Board sets up a national-security committee and says it won’t reinstate Huang.',0],
-['Nov 18, 2026','Nvidia spells out when its guarantees take effect.',0],
-['Nov 23, 2026','Huang reinstated; stock up ~31%. Commerce adds 7 entities to the Entity List.',1],
-['Dec 1–3, 2026','House briefing (Dec 1) and Senate Banking hearing (Dec 3).',1]];
-document.getElementById('tl').innerHTML=T.map(t=>`<li class="${t[2]?'hot':''}"><time>${esc(t[0])}</time><span>${esc(t[1])}</span></li>`).join('');
+['2015','7Road International incorporated in Singapore (UEN 201535940Z).',0,['MSI','7RCN']],
+['Oct 2022','U.S. imposes sweeping curbs on advanced AI chip sales to China.',0,['BIS']],
+['Mar 2023','7Road International renamed Megaspeed International; Alice Huang becomes a managing director.',0,['MSI','AH']],
+['Nov 2023','Ownership moves to Swiftdata. Days later Nvidia makes Megaspeed a Cloud Partner.',0,['SWD','TYP','NVDA']],
+['Early 2024','Speedmatrix, MSFusion and Megaspeed International Sdn Bhd are registered in Malaysia.',0,['SPM','MSF','MSMY']],
+['Jun 2024','Speedmatrix starts receiving large AI hardware shipments.',0,['SPM','AIV','GIGA']],
+['2024','Commerce opens an export-control investigation into Megaspeed.',0,['BIS','MSI']],
+['Feb 2025','Singapore opens a probe into Megaspeed and charges Li Ming in a separate case.',1,['SG','LM','LYL']],
+['Jun 2025','Nvidia puts Megaspeed on its no-sell list; officials carry out an end-use check.',1,['NVDA','MSI','SG']],
+['Aug 2025','Megaspeed says Alice Huang has left the company.',0,['AH','MSI']],
+['Feb 26, 2026','Last inbound Speedmatrix shipment in Sayari’s Malaysian import data.',0,['SPM','GIGA']],
+['Nov 8, 2026','Huang publicly apologizes for being "unfaithful to my wife".',0,['JH']],
+['Nov 11, 2026','NYT reports a second affair; the board meets overnight.',0,['JH','KP','BOARD']],
+['Nov 12, 2026','Huang resigns. Kress becomes interim CEO; Jones becomes chair.',1,['JH','CK','HJ']],
+['Nov 17, 2026','Q3 revenue of $115.8B. The board sets up a national-security committee. New Kinsus and Samsung Electro-Mechanics substrate deals.',0,['NVDA','BOARD','KIN','SEMCO']],
+['Nov 18, 2026','Nvidia spells out when its guarantees take effect.',0,['CK','NEO','OAI']],
+['Nov 23, 2026','Huang reinstated; stock up ~31%. Commerce adds 7 entities to the Entity List.',1,['JH','TRUMP','BIS','MSI','SPM','APEX']],
+['Dec 1–3, 2026','House briefing (Dec 1) and Senate Banking hearing (Dec 3).',1,['HOUSE','SENB','JH','TT']]];
+document.getElementById('tl').innerHTML=T.map(t=>`<li class="${t[2]?'hot':''}"><time>${esc(t[0])}</time><span>${esc(t[1])}<span class="ppl">${t[3].map(id=>`<button data-go="${id}">${esc(byId[id].label)}</button>`).join('')}</span></span></li>`).join('');
 document.getElementById('srcs').innerHTML=S.map((s,i)=>`<li id="s${i+1}"><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')+'<li>Sayari Graph records linked from each character (graph.sayari.com), pulled Nov 30, 2026</li>';
-// ---------- boot
-chips();relations();characters();draw();
-const start=location.hash.slice(1);
-requestAnimationFrame(()=>{fit();if(fig.clientWidth<600)zoom(.5);if(byId[start])pick(start,true);else details(null)});
-new ResizeObserver(()=>{const ar=fig.clientWidth/Math.max(fig.clientHeight,1);const cx=V.x+V.w/2,cy=V.y+V.h/2;V.h=V.w/ar;V.y=cy-V.h/2;setVB()}).observe(fig);
-const redraw=()=>{chips();relations();characters(document.getElementById('cq').value);draw();details(sel)};
+
+// ================= BOOT =================
+const h=location.hash.slice(1);
+chips();relations();characters();draw();cur=0;drawIso();sheet();
+if(h.startsWith('map-')&&byId[h.slice(4)]){view('map',false);requestAnimationFrame(()=>{fit(null,true);fitted=true;pick(h.slice(4),true)})}
+else if(['assembly','story','timeline','method','sources'].includes(h))view(h,false);
+else{view('map',false);details(null)}
+new ResizeObserver(()=>{if(!fig.clientWidth)return;const ar=fig.clientWidth/Math.max(fig.clientHeight,1);const cx=V.x+V.w/2,cy=V.y+V.h/2;V.h=V.w/ar;V.y=cy-V.h/2;setVB()}).observe(fig);
+const redraw=()=>{isoBuilt=false;chips();relations();characters(document.getElementById('cq').value);draw();details(sel);drawIso();sheet()};
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 }

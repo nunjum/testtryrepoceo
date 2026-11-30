@@ -8,6 +8,8 @@ Built for **S11: Research the NVIDIA saga using Sayari & Tavily**. Data pulled N
 
 | Feature | Detail |
 |---|---|
+| Views | Top tabs: Map · Assembly · Story · Timeline · Method · Sources (hash-routed) |
+| Assembly | The news as a chip build: 8 stages from wafer to data hall, with an isometric exploded GPU, play/step, product vs news labels, a country route strip, and "show these actors on the map" |
 | Map canvas | Dot-grid board; initials badges sized by connections; directed, labelled arrows; zoom, pan and drag; Fit and Re-layout |
 | Evidence styling | Registry (solid grey) · Trade (purple, width = shipment records) · Reported (dashed) · Official action (red) · red ring = Entity List |
 | Details tab | Tags, description, Sayari link, every relationship, cited sources |
@@ -15,7 +17,8 @@ Built for **S11: Research the NVIDIA saga using Sayari & Tavily**. Data pulled N
 | Relationships tab | `Source → Target : Label` list, filterable by evidence type |
 | Share tab | Copy link, QR code, iframe embed, copy SVG, PNG download (hidden inside sandboxed frames) |
 | Story / Timeline / Method / Sources | Five-layer narrative with footnotes, 18 dated events, caveats and denials, 24 sources |
-| Deep links | `index.html#SPM` opens with Speedmatrix selected |
+| Profiles | Illustrated portrait by actor type with a country badge (illustration, not a photo) |
+| Deep links | `#map-SPM` opens with Speedmatrix selected; `#assembly` opens the build |
 
 ## Key findings (from Sayari)
 

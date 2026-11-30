@@ -45,3 +45,7 @@ We add what an investigation needs and a drawing tool doesn't: **evidence typing
 - A first-time visitor understands the five layers within 30 seconds of loading.
 - Any edge can be traced to its source in two clicks.
 - The map can be embedded in a class page or a blog with one copied snippet.
+
+## v2 idea: the news as an assembly
+
+An Nvidia GPU is assembled from parts made in Japan, Korea, Taiwan and the U.S. before it reaches a data hall. The **Assembly** view walks through that build, from wafer to rack, and pairs each physical layer with the part of the story found at the same point in the chain. For example, the interposer that joins compute to memory is paired with Megaspeed, the company that joined Nvidia's chips to Chinese demand. The eight HBM stacks are paired with the eight bodies now investigating. The aim is to show readers how a chip is built and where the scandal plugs into it.
